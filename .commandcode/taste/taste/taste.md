@@ -5,3 +5,4 @@
 - Wants an approach proven to work (prototype / viable path verified) before the formal change/proposal documents are written. Confidence: 0.6
 - Expects translated text to be reviewed so it actually makes sense (grouped/contextual translation instead of literal fragment-by-fragment output), and to pull context from external reference guides (e.g. fan wikis) whenever they exist. Confidence: 0.7
 - Prefers natural, non-truncated translated text over fitting into the original byte budgets — is fine with (and expects) hacking/expanding the game's own limits, as other fan translations do, instead of squeezing the wording. Confidence: 0.65
+- Dislikes translated in-game text rendered in ALL CAPS; wants natural mixed case preserved even if that requires patching the game's font. Confidence: 0.7

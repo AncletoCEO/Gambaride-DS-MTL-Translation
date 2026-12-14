@@ -19,6 +19,14 @@
 - [ ] Test a record at the end of a page and one before a scene change.
 - [ ] Record the result (works / breaks / partially) with screenshots.
 
+## Phase 1b — Font code-width test
+
+- [ ] Replace 3-4 unused kanji slots with 1-byte ASCII codes (`A`, `B`, `C`) and paste their
+      glyphs into `adv_font.tex`; render a test record with ASCII codes and check in the emulator
+      whether the renderer accepts 1-byte codes.
+- [ ] If accepted, measure the capacity gain (2x) and use ASCII codes for all English text.
+- [ ] If not, use 2-byte full-width lowercase (`ａ`–`ｚ`) and keep the current budgets.
+
 ## Phase 2 — Repacker
 
 - [ ] Implement `ganbaride-expand`: rewrite an `adt_*.bin` member with variable line lengths,

@@ -57,6 +57,22 @@ Discovery first, then the least invasive implementation that works:
 - UI textures (handled by `ganbaride-review-and-ui`).
 - Audio or graphics outside the text system.
 
+## Limits (measured)
+
+- **Glyph slots:** `adv_font.bin` has exactly 512 entries, matching the 256x256 atlas at 8x16
+  cells (32 columns x 16 rows). There are no spare slots.
+- **Current composition:** 80 hiragana, 83 katakana, 292 kanji, 10 digits, 26 full-width uppercase,
+  2 lowercase (`ｏ`, `ｒ`) and 19 punctuation/other.
+- **Freeable slots:** dropping kana and kanji (unused once the script is English) frees **455**
+  slots. Full ASCII only needs 95 (or 26 lowercase + missing punctuation = ~41).
+- **Code width (the real capacity limit):** every current code is 2-byte Shift-JIS. Reusing a
+  freed slot with a 1-byte ASCII code would double text capacity (1 byte per character) without
+  touching the script, but only if the renderer accepts 1-byte codes; this must be tested. If it
+  requires 2-byte codes, lowercase works only as full-width `ａ`–`ｚ` (same capacity, mixed case
+  solved).
+- **Glyph size:** 8x16 pixels per cell; no scaling.
+- **Text length:** still bounded by each inline record until the script repacker is implemented.
+
 ## Risks
 
 | Risk | Mitigation |
