@@ -1,0 +1,98 @@
+# Per-game notes
+
+## Environment
+
+- Windows, Python 3.13, `ndspy` 4.2, `pytest` 8.
+- ROMs remain in the repository root and are never modified in place.
+- The pipeline writes generated artifacts to `out/`.
+
+## Rider Generation 1 (`5809`, code `TAKJ`)
+
+- Nitro FS, 3,400 files.
+- Dialogue format: `u8 byte_length` + Shift-JIS text.
+- Extraction with the allowlisted text directories:
+  - 4,601 candidate strings, 56,259 characters, 1,815 unique strings.
+  - 29 files with text.
+  - By directory: Event 4,335, WorldMap 88, Password 64, Shop 61, Bonus 53.
+- The initial exploratory scan reported 3,532 strings / 1,470 unique because it only
+  accepted pure Japanese pairs and missed ellipses, punctuation and mixed strings. The
+  production scanner accepts printable Shift-JIS units and rejects binary-looking text
+  (half-width katakana, suspicious ASCII, ASCII-heavy runs, repeated characters).
+- `01_00.dat` verification: 241 strings, 241/241 length prefixes match the byte length.
+- Budget report: 1,815 unique strings, 35 with `byte_len <= 8` (the tight cases).
+- Font spike: `out/spike-rg1-font.nds` replaces one string with `THIS IS A TEST` and passes
+  the structural validator. Emulator rendering is still pending (see `tasks.md`).
+- Translation status: all 1,815 unique strings / 4,601 instances translated to English ASCII.
+  Final ROM: `out/rg1/rg1.en.nds` (strict injection, validator OK, 112,378 changed bytes).
+  The final ROM boots in melonDS and reaches the title screen; dialogue navigation is the
+  remaining manual check.
+
+## Rider Generation 2 (`6657`, code `TRGJ`)
+
+- Nitro FS, 9,149 files.
+- Same length-prefixed Shift-JIS format.
+- Extraction:
+  - 17,338 candidate strings, 209,597 characters, 5,946 unique strings.
+  - 30 files with text.
+  - By directory: Event 16,018, Gallery 1,046, Password 208, Bonus 53, Stage 13.
+- The initial exploratory scan reported 12,724 strings / 4,538 unique for the same reason as
+  RG1 (pure-pair scanner). The production scanner captures punctuation and mixed text.
+- Budget report: 5,946 unique strings, 111 with `byte_len <= 8`.
+- Gallery contains short fragments and names; review them in context before translating.
+- Translation status: all 5,946 unique strings / 17,338 instances translated to English ASCII.
+  Final ROM: `out/rg2/rg2.en.nds` (strict injection, validator OK, 418,925 changed bytes;
+  SHA-1 `17b6de8f0caeeede33e37bac615effae71099cd8`). The final ROM boots in melonDS.
+  Translation was machine-assisted with glossary and byte-budget fitting; a manual editorial
+  pass is still recommended for tone and fragments.
+
+## Font support
+
+- `Font1212.NFTR` and `Font1010.NFTR` contain an ASCII CMAP block for `0x20..0x7E`.
+- The block is a direct mapping to glyph indices `0..94`.
+- Decoding those glyph bitmaps shows real ASCII shapes (`space`, `!`, `0`, `A`, `B`, `Z`, etc.),
+  so ASCII injection is supported without a font patch.
+- The loading/extraction of the ROM and the partial injection were validated structurally in
+  `out/rg1/rg1.partial.en.nds` (661 translated instances, validator OK).
+- melonDS was installed and the game boots. Automated navigation to the first dialogue was not
+  reliable (touch/button focus), so the visual confirmation is still a manual step.
+
+## Ganbaride (`5136`, code `B8RJ`)
+
+- 64 MiB ROM, 1.506 filesystem entries, 1.490 `.paz` files.
+- `.paz` starts with `LZS\0`; decompression yields `add\0` archives.
+- Only **6 `.paz`** contain the legacy text members (`adv_fixed.bin`, `RiderName.bin`,
+  `CardComment.bin`); they were the only ones translated by the previous change
+  (3.818 unique / 34.772 copies).
+- Text is Shift-JIS inside three members:
+  - `CardComment.bin`: 3.710 unique strings.
+  - `RiderName.bin`: 79 unique / 106 runs.
+  - `adv_fixed.bin`: 29 unique / 36 runs.
+- **Correction (2026-12-14):** the previous delivery was not complete. It only covered those three
+  members. The generated ROM boots, but the story and all menus remain in Japanese:
+  - `adt_*.bin` (24 members, including `adt_pg.bin`): 15.648 copies / 9.834 unique strings that
+    were never extracted. Format: `60 FE FE` + Shift-JIS + `00` (see `docs/ganbaride-adt.md`).
+  - Menus/UI are graphics, not text: `tex\0` atlases and `.scr`/`.char` tilemaps
+    (see `docs/tex-format.md` and `docs/ui-catalog.md`).
+  - Full extraction today: **13.652 unique / 50.420 copies** across 28 members.
+- Rebuilt ROMs are padded/rebuilt correctly; the previous output was saved as 66.359.976 bytes.
+- **Estado actual (2026-12-14, tarde):** extracción y traducción de texto completas.
+  - 13.652 strings únicos / 50.420 copias, 28 miembros.
+  - Cobertura 100% (`out/ganbaride-full/coverage-full.json`): 0 missing, 0 overflows.
+  - ROM final generada con el script standalone `translate.py`:
+    `out/ganbaride-full/ganbaride.en.nds`, 134.217.728 bytes (128 MB, capacidad `0x14`=10),
+    50.420 strings parcheados en 31 archivos, 31 `.paz` reubicados, header CRC recalculado.
+  - Verificación: re-extracción de la ROM final → **0 strings japoneses** en los 1.490 `.paz`.
+  - La traducción es un borrador asistido por máquina (fragmentos de 1-15 caracteres); se
+    recomienda una pasada editorial.
+- Menús/UI: son gráficos. `menu_card.tex` resulta ser un **atlas de palabras** (カード, へんしゅう,
+  こうかん, せんたく, けってい, …) que el juego compone en pantalla. Traducirlo requiere redibujar
+  cada celda; queda pendiente, igual que `.char`/`.scr`.
+
+## Known limitations
+
+- The allowlist currently excludes `Stage/Map`, `CharaSelect` and other binary-heavy
+  directories. Stage name lists are included only if they match the text scanner; they may need
+  a dedicated parser later.
+- Some strings are fragments with leading/trailing full-width spaces (especially Gallery and
+  Shop). They are kept as-is; translation should preserve the spacing intent.
+- The emulator checklist and `ds-translate` visual review are manual steps and remain pending.

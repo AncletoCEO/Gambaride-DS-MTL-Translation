@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ROMs y assets con copyright (nunca versionar)
+*.nds
+*.sav
+*.dsv
+out/
+
+# Texto original del juego (copyright, regenerable desde la ROM)
+data/ganbaride/manifest.json
+data/ganbaride/batches.jsonl
+data/ganbaride/paz_map.json
+data/ganbaride/ganbaride.en.report.json
+
+# Ancleto
+.ancleto/
+.mcp.json
+.opencode/.ancleto-tier
+
+# OS
+.DS_Store
+Thumbs.db
+*.log

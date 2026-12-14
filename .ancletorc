@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "version": "0.44.0",
+  "installedAt": "2026-12-14T18:38:22.287Z",
+  "installedPaths": {
+    "templates": [
+      "AGENTS.md",
+      "PRODUCT.md"
+    ],
+    "agents": [
+      ".commandcode/agents"
+    ],
+    "commands": [
+      ".commandcode/commands"
+    ],
+    "skills": [
+      ".commandcode/skills"
+    ]
+  },
+  "azure": {
+    "enabled": false
+  },
+  "discovery": {
+    "outputDir": "docs/technical-discovery",
+    "exclude": []
+  },
+  "agent": "commandcode",
+  "language": "es",
+  "profile": "general"
+}
