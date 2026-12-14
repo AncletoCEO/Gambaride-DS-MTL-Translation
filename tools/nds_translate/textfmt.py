@@ -58,7 +58,11 @@ def to_fullwidth(text: str) -> str:
             output.append(chr(0xFF10 + ord(char) - ord("0")))
         elif char in _PUNCTUATION:
             output.append(_PUNCTUATION[char])
-        elif 0x3000 <= ord(char) <= 0x30FF or 0x4E00 <= ord(char) <= 0x9FFF:
+        elif (
+            0xFF01 <= ord(char) <= 0xFF5E
+            or 0x3000 <= ord(char) <= 0x30FF
+            or 0x4E00 <= ord(char) <= 0x9FFF
+        ):
             output.append(char)
         # anything else is dropped: the font has no glyph for it
     return "".join(output)

@@ -498,7 +498,9 @@ def cmd_ganbaride_bundle(args: argparse.Namespace) -> int:
 
     manifest = load_manifest(args.manifest)
     translations = load_translations(args.translations)
-    result = build_bundle(manifest, translations, args.out_dir)
+    result = build_bundle(
+        manifest, translations, args.out_dir, instances_path=args.instances
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
@@ -759,6 +761,7 @@ def build_parser() -> argparse.ArgumentParser:
     gb_bundle.add_argument("--manifest", required=True)
     gb_bundle.add_argument("--translations", required=True)
     gb_bundle.add_argument("--out-dir", required=True)
+    gb_bundle.add_argument("--instances", help="Per-instance translations JSONL")
     gb_bundle.set_defaults(func=cmd_ganbaride_bundle)
 
     gb_lines = subparsers.add_parser(

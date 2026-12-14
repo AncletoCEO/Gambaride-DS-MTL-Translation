@@ -8,6 +8,7 @@ into the original per-line byte budgets.
 
 from __future__ import annotations
 
+import json
 import re
 from collections import OrderedDict
 from pathlib import Path
@@ -84,6 +85,7 @@ def group_pages(rom: Rom) -> list[list[dict[str, object]]]:
                 gap = bytes(data[previous_end : hit.prefix_offset])
                 entry = {
                     "key": f"{rom_file.name}/{member_name}@{hit.file_offset}",
+                    "instance": f"{rom_file.name}|{member_name}|{hit.file_offset}",
                     "text": hit.text,
                     "budget": hit.byte_len,
                 }
@@ -177,8 +179,9 @@ def fill_pages(
         for joined, chunks in page_chunks.items()
     }
 
-    # Map every manifest key to its line translation.
+    # Map every instance and every manifest key to its line translation.
     by_key_text: dict[str, str] = {}
+    by_instance: dict[str, str] = {}
     by_original = {
         str(entry["original"]): str(entry["tm_key"]) for entry in manifest["strings"]
     }
@@ -188,6 +191,7 @@ def fill_pages(
         budgets = [int(entry["budget"]) for entry in group]
         lines = _wrap_fullwidth(english, budgets)
         for entry, line in zip(group, lines):
+            by_instance[str(entry["instance"])] = line
             key = by_original.get(str(entry["text"]))
             if key:
                 by_key_text.setdefault(key, line)
@@ -221,8 +225,16 @@ def fill_pages(
 
     translations.sort(key=lambda item: item.id if item.id is not None else -1)
     write_translations(out_path, translations)
+
+    instances_path = Path(out_path).parent / "instances.jsonl"
+    with instances_path.open("w", encoding="utf-8", newline="\n") as handle:
+        for instance, text in by_instance.items():
+            handle.write(json.dumps({"i": instance, "t": text}, ensure_ascii=False) + "\n")
+
     return {
         "pages": len(groups),
         "story_keys": len(by_key_text),
+        "instances": len(by_instance),
+        "instances_path": str(instances_path),
         "written": len(translations),
     }

@@ -8,3 +8,8 @@
 
 - Wants to personally validate the built artifact (e.g. run the translated ROM) before a release is produced — don't declare work playable/release-ready or cut a release until the user has tested it. Confidence: 0.75
 - Pushes to the shared remote are welcome at any time, gated only on not committing anything improper (no ROMs/copyrighted assets). Confidence: 0.6
+- Wants an approach proven to work (prototype / viable path verified) before the formal change/proposal documents are written. Confidence: 0.6
+
+## Content quality
+
+- Expects translated text to be reviewed so it actually makes sense (grouped/contextual translation instead of literal fragment-by-fragment output), and to pull context from external reference guides (e.g. fan wikis) whenever they exist. Confidence: 0.7

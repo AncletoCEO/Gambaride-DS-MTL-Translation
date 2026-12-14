@@ -3135,7 +3135,7 @@
 {"id": 3134, "tm_key": "sha1:af5e930d35c7769a636865a0494a86da2c16bee0", "translation": "ＭＡＫＥ　ＩＴ　ＢＩＧ．", "status": "reviewed", "notes": "page-aware machine draft"}
 {"id": 3135, "tm_key": "sha1:693ce3c27ff84dfbb369d04db0bfdc976ec85970", "translation": "ＷＥＬＬ，", "status": "reviewed", "notes": "page-aware machine draft"}
 {"id": 3136, "tm_key": "sha1:528f7b00973bb1fb68e138fc6dfbdc0f5c754bde", "translation": "Ｒ　ＩＳ", "status": "reviewed", "notes": "page-aware machine draft"}
-{"id": 3137, "tm_key": "sha1:fb29c8c613eb75516bc7332e96f0fd4f13c81040", "translation": ".", "status": "reviewed", "notes": "page-aware machine draft; raw-collision fixed; raw-collision fixed"}
+{"id": 3137, "tm_key": "sha1:fb29c8c613eb75516bc7332e96f0fd4f13c81040", "translation": ".", "status": "reviewed", "notes": "page-aware machine draft; raw-collision fixed"}
 {"id": 3138, "tm_key": "sha1:3e6ecc89011317e9a358718059b9b4d9387c3cf2", "translation": "ＫＥＫＥＫＥＫ", "status": "reviewed", "notes": "page-aware machine draft"}
 {"id": 3139, "tm_key": "sha1:6a163fa9111b008f7984f1fc5abd3fee2881c8f5", "translation": "ＣＲＡＣＫＥＤ", "status": "reviewed", "notes": "page-aware machine draft"}
 {"id": 3140, "tm_key": "sha1:6ae1479bb875386d6b6168afd594b02504a418ac", "translation": "ＴＨＥ　ＢＵＧ！", "status": "reviewed", "notes": "page-aware machine draft"}

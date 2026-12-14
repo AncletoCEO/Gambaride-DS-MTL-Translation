@@ -45,7 +45,11 @@ def to_fullwidth(text: str) -> str:
             output.append(chr(0xFF10 + ord(char) - ord("0")))
         elif char in _PUNCTUATION:
             output.append(_PUNCTUATION[char])
-        elif 0x3000 <= ord(char) <= 0x30FF or 0x4E00 <= ord(char) <= 0x9FFF:
+        elif (
+            0xFF01 <= ord(char) <= 0xFF5E
+            or 0x3000 <= ord(char) <= 0x30FF
+            or 0x4E00 <= ord(char) <= 0x9FFF
+        ):
             output.append(char)
     return "".join(output)
 
@@ -280,7 +284,10 @@ def main(argv: list[str] | None = None) -> int:
             line = line.strip()
             if line:
                 item = json.loads(line)
-                translations[item["k"]] = item["t"]
+                if "i" in item:
+                    translations[item["i"]] = item["t"]
+                else:
+                    translations[item["k"]] = item["t"]
 
     fat_offset = u32(raw, 0x48)
     missing = 0
@@ -313,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
             member_offset, member_size = members[member_name]
             member_data = bytearray(add[member_offset : member_offset + member_size])
             for patch in patch_list:
-                text = translations.get(patch["k"])
+                text = translations.get(patch.get("i", "")) or translations.get(patch["k"])
                 if not text:
                     missing += 1
                     continue

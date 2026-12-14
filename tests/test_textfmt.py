@@ -6,6 +6,10 @@ def test_to_fullwidth_maps_ascii_and_uppercases():
     assert to_fullwidth("Hi there!") == "ＨＩ" + FULLWIDTH_SPACE + "ＴＨＥＲＥ！"
 
 
+def test_to_fullwidth_keeps_existing_fullwidth_text():
+    assert to_fullwidth("ＴＨＩＳ　ＩＳ") == "ＴＨＩＳ　ＩＳ"
+
+
 def test_to_fullwidth_drops_unsupported_characters():
     assert to_fullwidth("a_b@c") == "ＡＢＣ"
 

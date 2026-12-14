@@ -13,6 +13,8 @@ def build_bundle(
     manifest: dict[str, object],
     translations: list[Translation],
     out_dir: str | Path,
+    *,
+    instances_path: str | Path | None = None,
 ) -> dict[str, object]:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -35,6 +37,7 @@ def build_bundle(
             "o": int(copy["member_offset"]),
             "l": int(copy["byte_len"]),
             "k": str(copy["tm_key"]),
+            "i": f"{copy['paz']}|{copy['member']}|{int(copy['member_offset'])}",
         }
         if copy.get("format") == "marker+nul":
             patch["x"] = "marker"
@@ -58,10 +61,13 @@ def build_bundle(
         if candidate is None or candidate.status == "skip" or not candidate.translation:
             continue
         strings.append({"k": key, "t": candidate.translation})
-    (out_dir / "translations.jsonl").write_text(
-        "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in strings),
-        encoding="utf-8",
-    )
+    instances = 0
+    content = "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in strings)
+    if instances_path and Path(instances_path).is_file():
+        instance_lines = Path(instances_path).read_text(encoding="utf-8")
+        instances = sum(1 for line in instance_lines.splitlines() if line.strip())
+        content += instance_lines
+    (out_dir / "translations.jsonl").write_text(content, encoding="utf-8")
 
     return {
         "files": len(entries),
@@ -71,5 +77,6 @@ def build_bundle(
             for patches in entry["members"].values()  # type: ignore[union-attr]
         ),
         "translations": len(strings),
+        "instances": instances,
         "out_dir": str(out_dir),
     }
