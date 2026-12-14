@@ -1,37 +1,47 @@
-# Formato de los scripts `adt_*` (modo historia)
+# `adt_*` script format (story mode)
 
-Los 24 miembros `adt_*.bin` (y el prólogo `adt_pg.bin`) viven dentro de `adt_*.paz`
-(`LZS\0` → `add\0`). Cada línea de diálogo es un registro:
+The 24 `adt_*.bin` members (plus the `adt_pg.bin` prologue) live inside `adt_*.paz`
+(`LZS\0` → `add\0`). Each dialogue line is a record:
 
 ```
-60 FE FE  <texto Shift-JIS>  00
-marcador  texto              NUL
+60 FE FE  <Shift-JIS text>  00
+marker    text               NUL
 ```
 
-- El marcador `60 FE FE` precede al texto (3 bytes).
-- El texto es Shift-JIS y termina en `0x00`.
-- No hay prefijo de longitud: el largo del texto es `fin - inicio`.
-- Los registros son fragmentos de hasta 30 bytes (15 caracteres japoneses), no líneas completas.
-- No se encontraron bytes de control dentro de los textos válidos: cualquier chunk con bytes
-  `< 0x20` se descarta como falso positivo (opcodes/binario que casualmente contienen el marcador).
+- The `60 FE FE` marker precedes the text (3 bytes).
+- The text is Shift-JIS and ends with `0x00`.
+- There is no length prefix: the length is `end - start`.
+- Records are fragments of up to 30 bytes (15 Japanese characters), not full lines.
+- No control bytes were found inside valid text: any chunk containing a byte `< 0x20` is rejected
+  as a false positive (binary data or opcodes that happen to contain the marker).
 
-## Evidencia
+## Font and encoding
 
-- `adt_pg.bin` (prólogo): 99 registros válidos; el texto se lee como diálogo continuo
+The story renderer does **not** map ASCII. `adv_font.bin` (inside `adv_cmn0.paz` / `adv_cmn1.paz`)
+lists the supported characters: hiragana, katakana, digits, full-width Latin `Ａ`–`Ｚ`, a few
+lowercase letters (`ｏ`, `ｒ`) and a limited kanji set. ASCII text is rendered as squares because
+those codes are not in the table.
+
+- Supported Latin: full-width `ＡＢＣ…Ｚ`, full-width `０１２…９`, `＋−＆”！？．，（）／`.
+- Not supported: half-width ASCII (`A`–`Z`, `a`–`z`, digits), lowercase full-width (`ａ`–`ｚ`).
+- A space must be checked separately: the table has no `U+3000` entry, so verify how the renderer
+  advances the cursor before relying on spaces.
+
+## Evidence
+
+- `adt_pg.bin` (prologue): 99 valid records; the text reads as continuous dialogue
   (`ここは西京シティ、` → `ショッピングセンター` → …).
-- `adt_00.bin`: 4.292 registros válidos sobre 13.100 coincidencias del marcador; el resto son
-  binario/opcodes.
-- Extracción completa: 15.648 copias `marker+nul` en 24 miembros, 9.834 strings únicos.
+- `adt_00.bin`: 4,292 valid records out of 13,100 marker hits; the rest is binary/opcodes.
+- Full extraction: 15,648 `marker+nul` copies in 24 members, 9,834 unique strings.
 
-## Inyección
+## Injection
 
-- Se reemplaza solo el rango de texto (`file_offset`, `byte_len`).
-- El marcador y el `0x00` terminador quedan intactos.
-- Si la traducción es más corta se rellena con `0x20`.
-- Si es más larga que el presupuesto, la inyección falla (modo estricto).
-- El inyector verifica que el marcador siga presente antes de escribir (`Marker mismatch`).
+- Only the text range (`file_offset`, `byte_len`) is replaced.
+- The marker and the `0x00` terminator stay intact.
+- Shorter translations are padded with `0x20`; longer ones fail in strict mode.
+- The injector verifies the marker before writing (`Marker mismatch`).
 
-## Extracción
+## Extraction
 
 ```powershell
 python -m tools.nds_translate ganbaride-extract "<rom>.nds" --out out/ganbaride-full

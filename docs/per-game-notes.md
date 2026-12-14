@@ -58,35 +58,37 @@
 
 ## Ganbaride (`5136`, code `B8RJ`)
 
-- 64 MiB ROM, 1.506 filesystem entries, 1.490 `.paz` files.
+- 64 MiB ROM, 1,506 filesystem entries, 1,490 `.paz` files.
 - `.paz` starts with `LZS\0`; decompression yields `add\0` archives.
 - Only **6 `.paz`** contain the legacy text members (`adv_fixed.bin`, `RiderName.bin`,
   `CardComment.bin`); they were the only ones translated by the previous change
-  (3.818 unique / 34.772 copies).
+  (3,818 unique / 34,772 copies).
 - Text is Shift-JIS inside three members:
-  - `CardComment.bin`: 3.710 unique strings.
+  - `CardComment.bin`: 3,710 unique strings.
   - `RiderName.bin`: 79 unique / 106 runs.
   - `adv_fixed.bin`: 29 unique / 36 runs.
 - **Correction (2026-12-14):** the previous delivery was not complete. It only covered those three
   members. The generated ROM boots, but the story and all menus remain in Japanese:
-  - `adt_*.bin` (24 members, including `adt_pg.bin`): 15.648 copies / 9.834 unique strings that
+  - `adt_*.bin` (24 members, including `adt_pg.bin`): 15,648 copies / 9,834 unique strings that
     were never extracted. Format: `60 FE FE` + Shift-JIS + `00` (see `docs/ganbaride-adt.md`).
   - Menus/UI are graphics, not text: `tex\0` atlases and `.scr`/`.char` tilemaps
     (see `docs/tex-format.md` and `docs/ui-catalog.md`).
-  - Full extraction today: **13.652 unique / 50.420 copies** across 28 members.
-- Rebuilt ROMs are padded/rebuilt correctly; the previous output was saved as 66.359.976 bytes.
-- **Estado actual (2026-12-14, tarde):** extracción y traducción de texto completas.
-  - 13.652 strings únicos / 50.420 copias, 28 miembros.
-  - Cobertura 100% (`out/ganbaride-full/coverage-full.json`): 0 missing, 0 overflows.
-  - ROM final generada con el script standalone `translate.py`:
-    `out/ganbaride-full/ganbaride.en.nds`, 134.217.728 bytes (128 MB, capacidad `0x14`=10),
-    50.420 strings parcheados en 31 archivos, 31 `.paz` reubicados, header CRC recalculado.
-  - Verificación: re-extracción de la ROM final → **0 strings japoneses** en los 1.490 `.paz`.
-  - La traducción es un borrador asistido por máquina (fragmentos de 1-15 caracteres); se
-    recomienda una pasada editorial.
-- Menús/UI: son gráficos. `menu_card.tex` resulta ser un **atlas de palabras** (カード, へんしゅう,
-  こうかん, せんたく, けってい, …) que el juego compone en pantalla. Traducirlo requiere redibujar
-  cada celda; queda pendiente, igual que `.char`/`.scr`.
+  - Full extraction today: **13,652 unique / 50,420 copies** across 28 members.
+- **Current state (2026-12-14, evening):** text extraction and translation are complete.
+  - 13,652 unique strings / 50,420 copies, 28 members.
+  - Coverage 100% (`out/ganbaride-full/coverage-full.json`): 0 missing, 0 overflows.
+  - Final ROM generated with the standalone `translate.py`:
+    `out/ganbaride-full/ganbaride.en.nds`, 134,217,728 bytes (128 MB, capacity `0x14`=10),
+    50,420 strings patched in 31 archives, 31 `.paz` relocated, header CRC recalculated.
+  - Verification: re-extraction of the final ROM → **0 Japanese records** across all 1,490 `.paz`.
+  - The translation is a machine-assisted draft (1–15 character fragments); an editorial pass is
+    recommended.
+  - **Known issue:** the story renderer does not map ASCII, so ASCII injections render as squares.
+    The text must be encoded with the characters listed in `adv_font.bin` (full-width Latin, kana,
+    digits). See `docs/ganbaride-adt.md`.
+- Menus/UI: graphics. `menu_card.tex` is a **word atlas** (カード, へんしゅう, こうかん, せんたく,
+  けってい, …) that the game composes on screen. Translating it means redrawing each cell; still
+  pending, same as `.char`/`.scr`.
 
 ## Known limitations
 

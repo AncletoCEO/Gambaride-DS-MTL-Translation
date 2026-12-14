@@ -70,22 +70,22 @@ def dump_textures(
 
 def render_catalog_markdown(catalog: dict[str, object]) -> str:
     lines = [
-        "# Catálogo de UI (assets gráficos)",
+        "# UI catalog (graphic assets)",
         "",
-        "Assets de UI detectados y decodificados a PNG para traducción visual.",
-        "Estado inicial: todos `pendiente`; cada etiqueta se redibuja y se reinserta.",
+        "Detected UI assets decoded to PNG for visual translation.",
+        "Initial state: every entry is `pending`; labels are redrawn and re-inserted.",
         "",
-        "| PAZ | Member | Imagen | Tamaño | bpp | Estado |",
-        "|-----|--------|--------|--------|-----|--------|",
+        "| PAZ | Member | Image | Size | bpp | Status |",
+        "|-----|--------|-------|------|-----|--------|",
     ]
     for entry in catalog.get("assets", []):  # type: ignore[union-attr]
         lines.append(
             f"| `{entry['paz']}` | `{entry['member']}` | `{entry['png']}` | "
-            f"{entry['width']}x{entry['height']} | {entry['bpp']} | pendiente |"
+            f"{entry['width']}x{entry['height']} | {entry['bpp']} | pending |"
         )
     errors = catalog.get("errors", [])  # type: ignore[union-attr]
     if errors:
-        lines.extend(["", "## Errores de decode", ""])
+        lines.extend(["", "## Decode errors", ""])
         for error in errors:
             lines.append(f"- `{error['paz']}/{error['member']}`: {error['error']}")
     return "\n".join(lines) + "\n"

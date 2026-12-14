@@ -1,6 +1,6 @@
 # Workflow
 
-## Rider Generation 1 / 2
+## Rider Generation 1 / 2 (legacy tooling)
 
 ```powershell
 # Extract strings
@@ -35,63 +35,64 @@ python -m tools.nds_translate validate "<rom>.nds" out/rg1/rg1.en.nds `
 ## Ganbaride
 
 ```powershell
-# Extracción completa (3 miembros de texto + 24 scripts adt_*)
+# Full extraction (the three legacy members + 24 adt_* story scripts)
 python -m tools.nds_translate ganbaride-extract `
   "5136 - Kamen Rider Battle - Ganbaride Card Battle Taisen (J)(Caravan).nds" `
   --out out/ganbaride-full
 
-# Cobertura real por miembro
+# Real per-member coverage
 python -m tools.nds_translate ganbaride-coverage `
   --manifest out/ganbaride-full/manifest.json `
   --translations data/ganbaride/translations-full.jsonl `
   --out out/ganbaride-full/coverage.json
 
-# Volcado legible de un script
+# Readable dump of one script
 python -m tools.nds_translate ganbaride-dump "<rom>.nds" --paz adt_pg.paz --member adt_pg.bin
 
-# Lotes y traducción asistida
+# Batches and machine-assisted translation
 python -m tools.nds_translate batches out/ganbaride-full/manifest.json --out out/ganbaride-full/batches.jsonl
-python -m tools.nds_translate mt-fill out/ganbaride-full/manifest.json `
-  --out out/ganbaride-full/translations-full.jsonl `
+python -m tools.nds_translate ganbaride-fill `
+  --manifest out/ganbaride-full/manifest.json `
+  --existing data/ganbaride/translations-full.jsonl `
+  --out out/ganbaride-full/translations-filled.jsonl `
   --cache out/ganbaride-full/mt_cache.json
 
-# Patch ADD members, recompress LZS and rebuild the Nitro FS (padded)
+# Patch ADD members, recompress LZS and rebuild the Nitro FS
 python -m tools.nds_translate ganbaride-inject `
   "5136 - Kamen Rider Battle - Ganbaride Card Battle Taisen (J)(Caravan).nds" `
   --manifest out/ganbaride-full/manifest.json `
-  --translations out/ganbaride-full/translations-full.jsonl `
+  --translations out/ganbaride-full/translations-filled.jsonl `
   --out out/ganbaride-full/ganbaride.en.nds `
   --rebuild
 
-# Assets de UI (tex\0) → PNG + catálogo
+# UI assets (tex\0) -> PNG + catalog
 python -m tools.nds_translate ganbaride-tex-dump "<rom>.nds" `
   --out out/ui-atlas --catalog-md docs/ui-catalog.md
 ```
 
 ## Outputs
 
-| Entrega | Estado |
-|---------|--------|
-| Texto completo (cartas + historia) | **100%** — 13.652 unique / 50.420 copias |
-| ROM final | `out/ganbaride-full/ganbaride.en.nds` (71.031.326 bytes) |
-| Script de release | `translate.py` (stdlib, sin dependencias) |
-| Datos bundleados | `data/ganbaride/patches.json` + `translations.jsonl` |
-| Menús | son texturas `tex\0`; pendiente de redibujo (ver `docs/tex-format.md`) |
+| Deliverable | Status |
+|-------------|--------|
+| Full text (cards + story) | **100%** — 13,652 unique / 50,420 copies |
+| Final ROM | `out/ganbaride-full/ganbaride.en.nds` (134,217,728 bytes) |
+| Release script | `translate.py` (stdlib, no dependencies) |
+| Bundled data | `data/ganbaride/patches.json` + `translations.jsonl` |
+| Menus | `tex\0` textures; redraw pending (see `docs/tex-format.md`) |
 
-El ROM "completo" que se entregó antes solo parcheaba `CardComment.bin`, `RiderName.bin` y
-`adv_fixed.bin`; por eso los menús y la historia seguían en japonés.
+The "complete" ROM delivered earlier only patched `CardComment.bin`, `RiderName.bin` and
+`adv_fixed.bin`; that is why menus and story were still in Japanese.
 
-## Script standalone
+## Standalone script
 
 ```powershell
-python translate.py "<rom>.nds" [--out <archivo>] [--strict]
+python translate.py "<rom>.nds" [--out <file>] [--strict]
 ```
 
-Verifica el SHA-1, aplica `data/ganbaride/patches.json` y las traducciones, reubica los `.paz` que
-crecen y escribe `<rom>.en.nds`.
+It verifies the SHA-1, applies `data/ganbaride/patches.json` and the bundled translations,
+relocates `.paz` files that grow, and writes `<rom>.en.nds`.
 
 ## Legal
 
-The original ROMs stay in the repository root as user-provided local files. Generated ROMs in
-`out/` are local build artifacts; do not commit or redistribute them. Distribute only patches
-and documentation. `out/` is ignored by `.gitignore`.
+The original ROMs stay local as user-provided files. Generated ROMs are local build artifacts; do
+not commit or redistribute them. Distribute only patches and documentation. `out/` is gitignored.

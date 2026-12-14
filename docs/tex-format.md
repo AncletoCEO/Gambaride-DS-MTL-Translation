@@ -1,59 +1,61 @@
-# Formato `tex\0` y UI gráfica
+# `tex\0` texture format and UI graphics
 
-Los menús, botones y títulos de Ganbaride son **imágenes**, no texto: no existe ninguna tabla de
-strings de menú en los 1.490 `.paz` (6.528 miembros). Se editan como texturas.
+Ganbaride menus, buttons and titles are **images**, not text: there is no menu string table in the
+1,490 `.paz` files (6,528 members). They must be edited as textures.
 
 ## Header (40 bytes)
 
-| Offset | Tipo | Significado |
-|--------|------|-------------|
+| Offset | Type | Meaning |
+|--------|------|---------|
 | `0x00` | 4 bytes | magic `tex\0` |
-| `0x04` | u16/u16 | base / flags (2, 3 o 4) |
-| `0x08` | u16 | formato: `5` = paleta al inicio, `6` = paleta al final, `256` = asset `.char` |
-| `0x0A` | u16 | valor secundario (5, 3, 192, 256) |
-| `0x0C` | u32 | tamaño del header (40) |
-| `0x10` | u32 | ancho o tiles de 8 px |
-| `0x14` | u32 | alto o tiles de 8 px (`1` = dimensión derivada del tamaño de píxeles) |
-| `0x18` | u32 | fin del bloque de paleta |
-| `0x1C` | u32 | tamaño del bloque de píxeles |
-| `0x20` | u32 | reservado |
-| `0x24` | u32 | reservado |
+| `0x04` | u16/u16 | base / flags (2, 3 or 4) |
+| `0x08` | u16 | format: `5` = palette first, `6` = palette last, `256` = `.char` asset |
+| `0x0A` | u16 | secondary value (5, 3, 192, 256) |
+| `0x0C` | u32 | header size (40) |
+| `0x10` | u32 | width, or 8-pixel tiles |
+| `0x14` | u32 | height, or 8-pixel tiles (`1` = height derived from pixel size) |
+| `0x18` | u32 | end of the palette block |
+| `0x1C` | u32 | pixel block size |
+| `0x20` | u32 | reserved |
+| `0x24` | u32 | reserved |
 
 ## Layout
 
-- **Formato 5** (menús): header → paleta RGB555 → píxeles.
-- **Formato 6** (atlas de fuente `adv_font.tex`): header → píxeles → paleta.
-- Píxeles en **raster lineal** (no tiles 8x8), 4 o 8 bpp.
-- El bpp se infiere de `pixel_size / (width * height)`; si `0x14 > 1`, `width/height` son tiles de
-  8 px.
+- **Format 5** (menus): header → RGB555 palette → pixels.
+- **Format 6** (`adv_font.tex` font atlas): header → pixels → palette.
+- Pixels use a **linear raster** (not 8x8 tiles), 4 or 8 bpp.
+- bpp is inferred from `pixel_size / (width * height)`; when `0x14 > 1`, width/height are 8-pixel
+  tiles.
 
-Verificado:
+Verified:
 
-| Asset | Dimensiones | bpp | Layout |
-|-------|-------------|-----|--------|
-| `ycard.paz/menu_card.tex` | 256x256 | 4 | paleta al inicio |
-| `fk_gm_m2d1.paz/button3D.tex` | 256x128 | 8 | paleta al inicio |
-| `fk_gm_m2d1.paz/info_back.tex` | 512x128 | 8 | paleta al inicio |
-| `adv_cmn0.paz/adv_font.tex` | 256x256 | 8 | paleta al final |
+| Asset | Dimensions | bpp | Layout |
+|-------|------------|-----|--------|
+| `ycard.paz/menu_card.tex` | 256x256 | 4 | palette first |
+| `fk_gm_m2d1.paz/button3D.tex` | 256x128 | 8 | palette first |
+| `fk_gm_m2d1.paz/info_back.tex` | 512x128 | 8 | palette first |
+| `adv_cmn0.paz/adv_font.tex` | 256x256 | 8 | palette last |
 
-El API vive en `tools/nds_translate/tex.py`:
+The API lives in `tools/nds_translate/tex.py`:
 
-- `parse(data)` → `TextureImage` (dimensiones, bpp, paleta, píxeles, offsets).
-- `replace_pixels(data, pixels)` → reescribe el bloque de píxeles con el mismo tamaño.
-- `save_png(...)` / `indices_from_image(...)` → edición visual (requiere Pillow, solo desarrollo).
+- `parse(data)` → `TextureImage` (dimensions, bpp, palette, pixels, offsets).
+- `replace_pixels(data, pixels)` → rewrites the pixel block with the same size.
+- `save_png(...)` / `indices_from_image(...)` → visual editing (Pillow, development only).
 
-## Verificado y limitaciones
+## Verified assets and limitations
 
-Decodifican correctamente (validado visualmente): `menu_card.tex` (256x256 4bpp),
-`menu_card2.tex`, `button3D.tex`, `info_back.tex` y `adv_font.tex`.
+Decode correctly (visually confirmed): `menu_card.tex` (256x256 4bpp), `menu_card2.tex`,
+`button3D.tex`, `info_back.tex` and `adv_font.tex`.
 
-Pendiente:
+Pending:
 
-- Assets de ventana con paleta chica (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`):
-  la geometría se infiere bien pero el índice de píxel excede la paleta declarada (falta el
-  manejo de bancos de paleta o un segundo bloque de colores).
-- `.char` (`fmt=256`): el parser lo rechaza explícitamente en lugar de escribir basura.
-  Es un atlas con otro empaquetado (probablemente tiled) y hay que mapearlo aparte.
-- `.scr`: tilemap de 32x32 entradas de 16 bits con header de 32 bytes (2.080 bytes por archivo).
-  Falta mapear el formato de tiles y el asset `.char` asociado.
+- Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
+  geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
+  second color block still missing).
+- `.char` (`fmt=256`): the parser rejects it explicitly instead of writing garbage. It is an atlas
+  with a different packing (probably tiled) and must be mapped separately.
+- `.scr`: 32x32 16-bit tilemap with a 32-byte header (2,080 bytes per file). Tile format and the
+  associated `.char` asset still need mapping.
 
+Note: `menu_card.tex` is a **word atlas** (カード, へんしゅう, こうかん, せんたく, けってい, とろく,
+はずす, …) that the game composes on screen. Translating it means redrawing each word cell.
