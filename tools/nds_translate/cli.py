@@ -532,6 +532,24 @@ def cmd_ganbaride_line_fill(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ganbaride_menu_build(args: argparse.Namespace) -> int:
+    from .menu_edit import write_texture_patches
+
+    rom = Rom(args.rom)
+    document = write_texture_patches(rom, args.out)
+    print(
+        json.dumps(
+            {
+                "patches": len(document["patches"]),
+                "bytes": [len(entry["bytes"]) for entry in document["patches"]],
+                "out": args.out,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
 def cmd_budget(args: argparse.Namespace) -> int:
     manifest = load_manifest(args.manifest)
     report = budget_report(manifest)
@@ -778,6 +796,13 @@ def build_parser() -> argparse.ArgumentParser:
     gb_lines.add_argument("--limit", type=int)
     gb_lines.add_argument("--dry-run", action="store_true")
     gb_lines.set_defaults(func=cmd_ganbaride_line_fill)
+
+    gb_menu = subparsers.add_parser(
+        "ganbaride-menu-build", help="Redraw menu labels with the game font and export byte patches"
+    )
+    gb_menu.add_argument("rom")
+    gb_menu.add_argument("--out", required=True)
+    gb_menu.set_defaults(func=cmd_ganbaride_menu_build)
 
     gb_inject = subparsers.add_parser("ganbaride-inject", help="Inject LZS+ADD text")
     gb_inject.add_argument("rom")

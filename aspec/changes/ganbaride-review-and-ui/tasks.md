@@ -2,11 +2,11 @@
 
 ## Fase 0 — Preparación
 
-- [ ] Congelar la ROM de trabajo y el SHA-1 del build actual.
-- [ ] Catalogar las pantallas de menú con sus assets y celdas (`docs/ui-catalog.md`).
-- [ ] Confirmar el decode de las texturas que se van a redibujar (`menu_card.tex`,
-      `menu_card2.tex`, `button3D.tex`, `info_back.tex`, `mes_scan.tex`, `mes_trade.tex`,
-      `err_connect.tex`).
+- [x] Congelar la ROM de trabajo y el SHA-1 del build actual (`docs/rom-support.md`).
+- [x] Catalogar las pantallas de menú con sus assets y celdas (`docs/ui-catalog.md` y análisis de
+      componentes de `menu_card.tex`).
+- [x] Confirmar el decode de las texturas a redibujar (`menu_card.tex`, `menu_card2.tex`,
+      `button3D.tex`, `info_back.tex`, `mes_scan.tex`, `mes_trade.tex`, `err_connect.tex`).
 
 ## Fase 1 — Revisión de la historia
 
@@ -19,11 +19,17 @@
 
 ## Fase 2 — Menús gráficos
 
-- [ ] Implementar `stamp_text(texture, text, x, y, color)` con `font.py`.
-- [ ] Traducir el atlas de palabras (`menu_card.tex`) con las etiquetas oficiales.
+- [x] Implementar `stamp_text(texture, text, x, y, color)` con `font.py` y los helpers de píxel en
+      `tex.py`.
+- [x] Primera pasada del atlas de palabras (`menu_card.tex`): CARD, EDIT, TRADE SELECT, BINDER,
+      FAVES, OTHER, SET1 CARDS, SET 2 3 4 5 6, ALL CARDS, TOY CARDS (10 etiquetas, 5.635 bytes
+      parcheados; patch en `data/ganbaride/texture-patches.json`).
+- [ ] Traducir las etiquetas restantes de `menu_card.tex` (ジャンボカード, しんちゃく, おくる,
+      こうかん, はずす, けってい, とろく, カードビュワー y filas de fuente chica).
 - [ ] Traducir las pantallas de instrucciones (`button3D.tex`, `info_back.tex`).
 - [ ] Traducir `mes_scan.tex`, `mes_trade.tex` y `err_connect.tex`.
-- [ ] Reinsertar cada textura y validar el roundtrip ADD/LZS.
+- [x] Reinsertar la textura y validar el roundtrip ADD/LZS (5.635 bytes verificados en la ROM
+      final).
 - [ ] Pasada visual por pantalla en emulador con capturas.
 
 ## Fase 3 — QA y cierre

@@ -160,6 +160,28 @@ def parse(data: bytes | bytearray) -> TextureImage:
     )
 
 
+def set_index(pixels: bytearray, image: "TextureImage", x: int, y: int, index: int) -> None:
+    if not (0 <= x < image.width and 0 <= y < image.height):
+        return
+    position = y * image.width + x
+    if image.bpp == 8:
+        pixels[position] = index & 0xFF
+    else:
+        byte_index = position >> 1
+        if x & 1:
+            pixels[byte_index] = (pixels[byte_index] & 0x0F) | ((index & 0x0F) << 4)
+        else:
+            pixels[byte_index] = (pixels[byte_index] & 0xF0) | (index & 0x0F)
+
+
+def fill_rect(
+    pixels: bytearray, image: "TextureImage", x: int, y: int, width: int, height: int, index: int
+) -> None:
+    for row in range(y, y + height):
+        for column in range(x, x + width):
+            set_index(pixels, image, column, row, index)
+
+
 def replace_pixels(data: bytes | bytearray, pixels: bytes) -> bytes:
     """Write a pixel block of the same size back into the texture."""
     image = parse(data)

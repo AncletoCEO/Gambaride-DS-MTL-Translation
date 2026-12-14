@@ -1,0 +1,66 @@
+"""Menu texture edits: redraw labels with the game font and export byte patches."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .font import load_font, stamp_text
+from .paz.add import read_member
+from .paz.ganbaride import iter_paz_archives
+from .rom import Rom
+from .tex import fill_rect, parse, replace_pixels
+
+# (x, y, width, height, English text) on ycard.paz/menu_card.tex
+MENU_CARD_LABELS: list[tuple[int, int, int, int, str]] = [
+    (8, 1, 43, 15, "CARD"),
+    (56, 1, 71, 15, "EDIT"),
+    (128, 1, 128, 15, "TRADE SELECT"),
+    (0, 48, 67, 15, "BINDER"),
+    (152, 48, 67, 15, "FAVES"),
+    (0, 65, 72, 14, "OTHER"),
+    (0, 80, 93, 15, "SET1 CARDS"),
+    (96, 80, 160, 15, "SET 2 3 4 5 6"),
+    (1, 96, 90, 15, "ALL CARDS"),
+    (137, 97, 105, 14, "TOY CARDS"),
+]
+
+
+def edit_menu_card(data: bytes, font) -> bytes:
+    texture = parse(data)
+    pixels = bytearray(texture.pixels)
+    for x, y, width, height, text in MENU_CARD_LABELS:
+        fill_rect(pixels, texture, x, y, width, height, 0)
+        stamp_text(pixels, texture, font, text, x + 1, y, 15)
+    return replace_pixels(data, bytes(pixels))
+
+
+def build_texture_patches(rom: Rom) -> dict[str, object]:
+    font = load_font(rom)
+    patches: list[dict[str, object]] = []
+    for rom_file, add_data, members in iter_paz_archives(rom):
+        if "menu_card.tex" not in members:
+            continue
+        original = read_member(add_data, "menu_card.tex")
+        edited = edit_menu_card(original, font)
+        diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
+        patches.append(
+            {
+                "paz": rom_file.name,
+                "file_id": rom_file.id,
+                "member": "menu_card.tex",
+                "bytes": diff,
+            }
+        )
+    return {"schema": 1, "patches": patches}
+
+
+def write_texture_patches(rom: Rom, path: str | Path) -> dict[str, object]:
+    document = build_texture_patches(rom)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(document, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+    return document

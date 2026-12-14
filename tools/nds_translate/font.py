@@ -95,6 +95,29 @@ def render_text(font: GameFont, text: str) -> tuple[int, int, list[list[int]]]:
     return width, height, bitmap
 
 
+def stamp_text(
+    pixels: bytearray,
+    texture: TextureImage,
+    font: GameFont,
+    text: str,
+    x: int,
+    y: int,
+    color_index: int,
+) -> None:
+    """Draw ``text`` onto a pixel buffer using the game's 8x16 glyphs."""
+    from .tex import set_index
+    from .textfmt import to_fullwidth
+
+    for position, char in enumerate(to_fullwidth(text)):
+        glyph = font.glyph(char)
+        if glyph is None:
+            continue
+        for gy in range(GLYPH_HEIGHT):
+            for gx in range(GLYPH_WIDTH):
+                if glyph[gy][gx]:
+                    set_index(pixels, texture, x + position * GLYPH_WIDTH + gx, y + gy, color_index)
+
+
 def save_png(font: GameFont, text: str, path: str | Path) -> Path:
     from PIL import Image
 

@@ -278,6 +278,11 @@ def main(argv: list[str] | None = None) -> int:
 
     data_dir = load_data_dir()
     patches = json.loads((data_dir / "patches.json").read_text(encoding="utf-8"))
+    texture_patches: dict[int, list[dict[str, object]]] = {}
+    texture_path = data_dir / "texture-patches.json"
+    if texture_path.is_file():
+        for entry in json.loads(texture_path.read_text(encoding="utf-8")).get("patches", []):
+            texture_patches.setdefault(int(entry["file_id"]), []).append(entry)
     translations = {}
     with (data_dir / "translations.jsonl").open("r", encoding="utf-8") as handle:
         for line in handle:
@@ -344,6 +349,17 @@ def main(argv: list[str] | None = None) -> int:
                 patched += 1
                 changed = True
             add[member_offset : member_offset + member_size] = member_data
+
+        for entry in texture_patches.get(file_id, []):
+            member_name = entry["member"]
+            if member_name not in members:
+                continue
+            member_offset, member_size = members[member_name]
+            member_data = bytearray(add[member_offset : member_offset + member_size])
+            for offset_in_member, value in entry["bytes"]:
+                member_data[int(offset_in_member)] = int(value)
+            add[member_offset : member_offset + member_size] = member_data
+            changed = True
 
         if not changed:
             continue
