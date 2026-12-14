@@ -13,7 +13,7 @@ from typing import Iterable
 from ..manifest import tm_key
 from ..rom import Rom
 from ..scanner import is_halfwidth_katakana, scan_marker_nul, scan_raw_japanese
-from ..textfmt import FULLWIDTH_SPACE, fit_fullwidth
+from ..textfmt import FULLWIDTH_SPACE, encode_entry, fit_fullwidth
 from ..translations import Translation, index_translations
 from .add import parse, read_member, write_member
 from .lzs import compress, decompress
@@ -34,35 +34,8 @@ def is_text_member(name: str) -> bool:
 def _encode_payload(
     entry: dict[str, object], text: str, byte_len: int
 ) -> tuple[bytes | None, str]:
-    """Encode a translation for one manifest entry.
-
-    ``marker+nul`` entries use the full-width story encoding; other members use
-    ASCII. Returns ``(payload, error)`` where error is ``""``, ``overflow`` or
-    ``non_ascii``.
-    """
-    if entry.get("format") == "marker+nul":
-        converted = fit_fullwidth(text, byte_len)
-        try:
-            encoded = converted.encode("shift_jis")
-        except UnicodeEncodeError:
-            return None, "non_ascii"
-        if len(encoded) % 2:
-            encoded += b" "
-        if len(encoded) > byte_len:
-            return None, "overflow"
-        pad = byte_len - len(encoded)
-        payload = encoded + FULLWIDTH_SPACE.encode("shift_jis") * (pad // 2)
-        if pad % 2:
-            payload += b" "
-        return payload, ""
-
-    try:
-        encoded = text.encode("ascii")
-    except UnicodeEncodeError:
-        return None, "non_ascii"
-    if len(encoded) > byte_len:
-        return None, "overflow"
-    return encoded + b" " * (byte_len - len(encoded)), ""
+    """Encode a translation for one manifest entry (see ``textfmt.encode_entry``)."""
+    return encode_entry(entry, text, byte_len)
 
 
 def _u32(data: bytes | bytearray, offset: int) -> int:

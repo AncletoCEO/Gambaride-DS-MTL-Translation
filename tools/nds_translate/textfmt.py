@@ -75,3 +75,35 @@ def fit_fullwidth(text: str, byte_budget: int) -> str:
     if space > 0:
         cut = cut[:space]
     return cut.rstrip(FULLWIDTH_SPACE)
+
+
+def encode_entry(
+    entry: dict[str, object], text: str, byte_len: int
+) -> tuple[bytes | None, str]:
+    """Encode one translation using the entry format.
+
+    Returns ``(payload, error)`` with error ``""``, ``overflow`` or ``non_ascii``.
+    """
+    if entry.get("format") == "marker+nul":
+        converted = fit_fullwidth(text, byte_len)
+        try:
+            encoded = converted.encode("shift_jis")
+        except UnicodeEncodeError:
+            return None, "non_ascii"
+        if len(encoded) % 2:
+            encoded += b" "
+        if len(encoded) > byte_len:
+            return None, "overflow"
+        pad = byte_len - len(encoded)
+        payload = encoded + FULLWIDTH_SPACE.encode("shift_jis") * (pad // 2)
+        if pad % 2:
+            payload += b" "
+        return payload, ""
+
+    try:
+        encoded = text.encode("ascii")
+    except UnicodeEncodeError:
+        return None, "non_ascii"
+    if len(encoded) > byte_len:
+        return None, "overflow"
+    return encoded + b" " * (byte_len - len(encoded)), ""

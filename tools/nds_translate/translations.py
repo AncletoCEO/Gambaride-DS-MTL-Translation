@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
+from .textfmt import encode_entry
+
 VALID_STATUSES = {"draft", "reviewed", "skip"}
 
 
@@ -130,9 +132,10 @@ def coverage_report(
         else:
             stats["reviewed"] += 1
         try:
-            if len(candidate.translation.encode("ascii")) > int(entry["byte_len"]):
-                stats["overflow"] += 1
-        except UnicodeEncodeError:
+            _, error = encode_entry(entry, candidate.translation, int(entry["byte_len"]))
+        except Exception:
+            error = "overflow"
+        if error:
             stats["overflow"] += 1
 
     for member, stats in members.items():
@@ -210,18 +213,17 @@ def validate_translations(
             missing.append(entry_id)
             continue
         payload = candidate.translation
-        try:
-            encoded = payload.encode("ascii")
-        except UnicodeEncodeError:
+        _, error = encode_entry(entry, payload, int(entry["byte_len"]))
+        if error == "non_ascii":
             non_ascii.append({"id": entry_id, "translation": payload})
             continue
-        if len(encoded) > int(entry["byte_len"]):
+        if error == "overflow":
             overflows.append(
                 {
                     "id": entry_id,
                     "translation": payload,
                     "available": int(entry["byte_len"]),
-                    "required": len(encoded),
+                    "required": len(payload),
                 }
             )
 

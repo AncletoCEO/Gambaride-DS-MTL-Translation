@@ -77,3 +77,67 @@ RG1, RG2 and Ganbaride.
 | さいきょう | strongest |
 | ひっさつわざ | finisher |
 | クライマックス | Climax |
+
+## Ganbaride: Card Battle War (DS)
+
+Terms taken from the game and the Ganbaride Wiki (*Story Summary* and *Menu Translations*).
+
+| Japanese | English |
+|----------|---------|
+| ガンバライドカードバトル大戦 | Ganbaride Card Battle War |
+| ガンバライダー | Ganbarider |
+| ＤＯＬＬ | DOLL |
+| 土門ヒロト / ヒロト | Hiroto Domon / Hiroto |
+| カレン | Karen |
+| ケンジ | Kenji |
+| サラ | Sara |
+| セラフ | Seraph |
+| ハデス博士 / ハデス | Doctor Hades |
+| バグ | Bug |
+| ギア | Gear |
+| ライダーエネルギー | Rider Energy |
+| ヒーローカード | Hero Card |
+| スペシャルカード | Special Card |
+| GP | Ganbaride Points (GP) |
+| ライダーパワー | Rider Power |
+| ライダーガッツ | Rider Guts |
+| ベルトランプルーレット | Belt Lamp Roulette |
+| アタックフェイズ | Attack Phase |
+| スペシャルスキャン | Special Scan |
+| フィニッシュムーブ | Finishing Move |
+| ダブルライダーフィニッシュ | Double Rider Finish |
+| ライダーラッシュ | Rider Rush |
+| フィアースアタック | Fierce Attack |
+| ダブルアタック | Double Attack |
+| バトルポイント | Battle Points |
+| けんがい | (stat label, verify in game) |
+
+### Menu labels
+
+| Japanese | English |
+|----------|---------|
+| データさくせい | Create Data |
+| さいしょから | New Game |
+| ストーリーモード | Story Mode |
+| フリーライドモード | Freeride Mode |
+| はじめろ | Begin |
+| パスワード | Password |
+| ひとりでバトル | Single Player |
+| ふたりでバトル | Two Player |
+| カードバインダー | Card Binder |
+| カードへんしゅう | View Cards |
+| カードこうえん | Trade Cards |
+| プレイする | Play a Match |
+| カードだけかう | Just Buy a Card |
+| むずかしい / ふつう / かんたん | Hard / Normal / Easy |
+| ヒッサツワザをみろ | Watch Special Attack |
+| カードせつめい | Card Explanation |
+| スキルせつめい | Skill Explanation |
+| カードこうか | Card Effect |
+| スペシャルスキル | Special Skill |
+| トウロク | Register |
+| モドル | Back |
+| おきにいり | Favorites |
+| しんちゃく | Recently Acquired |
+| ジャンボカード | Jumbo Card |
+

@@ -503,6 +503,33 @@ def cmd_ganbaride_bundle(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ganbaride_line_fill(args: argparse.Namespace) -> int:
+    from .linefill import fill_pages, group_pages
+
+    rom = Rom(args.rom)
+    manifest = load_manifest(args.manifest)
+    if args.dry_run:
+        print(json.dumps({"pages": len(group_pages(rom))}, ensure_ascii=False))
+        return 0
+    existing = (
+        load_translations(args.existing)
+        if args.existing and Path(args.existing).is_file()
+        else []
+    )
+    result = fill_pages(
+        rom,
+        manifest,
+        existing,
+        args.out,
+        cache_path=args.cache,
+        batch_size=args.batch_size,
+        delay=args.delay,
+        limit=args.limit,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_budget(args: argparse.Namespace) -> int:
     manifest = load_manifest(args.manifest)
     report = budget_report(manifest)
@@ -733,6 +760,21 @@ def build_parser() -> argparse.ArgumentParser:
     gb_bundle.add_argument("--translations", required=True)
     gb_bundle.add_argument("--out-dir", required=True)
     gb_bundle.set_defaults(func=cmd_ganbaride_bundle)
+
+    gb_lines = subparsers.add_parser(
+        "ganbaride-line-fill",
+        help="Translate story pages as whole sentences and word-wrap them into the line budgets",
+    )
+    gb_lines.add_argument("--rom", required=True)
+    gb_lines.add_argument("--manifest", required=True)
+    gb_lines.add_argument("--existing")
+    gb_lines.add_argument("--out", required=True)
+    gb_lines.add_argument("--cache")
+    gb_lines.add_argument("--batch-size", type=int, default=20)
+    gb_lines.add_argument("--delay", type=float, default=0.8)
+    gb_lines.add_argument("--limit", type=int)
+    gb_lines.add_argument("--dry-run", action="store_true")
+    gb_lines.set_defaults(func=cmd_ganbaride_line_fill)
 
     gb_inject = subparsers.add_parser("ganbaride-inject", help="Inject LZS+ADD text")
     gb_inject.add_argument("rom")

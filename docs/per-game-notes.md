@@ -83,9 +83,17 @@
   - Verification: re-extraction of the final ROM → **0 Japanese records** across all 1,490 `.paz`.
   - The translation is a machine-assisted draft (1–15 character fragments); an editorial pass is
     recommended.
-  - **Known issue:** the story renderer does not map ASCII, so ASCII injections render as squares.
-    The text must be encoded with the characters listed in `adv_font.bin` (full-width Latin, kana,
-    digits). See `docs/ganbaride-adt.md`.
+  - **Known issue (resolved):** the story renderer does not map ASCII, so ASCII injections rendered
+    as squares. Story payloads are now converted to full-width Latin (`textfmt.py`).
+  - **Page-aware pass:** records are grouped by script page (opcode `0x04`) and translated as one
+    sentence; the English text is word-wrapped back into the original per-line budgets. See
+    `tools/nds_translate/linefill.py`.
+  - Context and official terms come from the Ganbaride Wiki (*Story Summary* and *Menu
+    Translations*), recorded in `docs/glossary-en.md`.
+  - **Menu approach:** `adv_font.bin` lists 512 glyphs in atlas order (32 columns x 16 rows, 8x16
+    cells) and `adv_font.tex` is the matching 256x256 8bpp atlas. `tools/nds_translate/font.py`
+    loads the font and renders text with the game's own glyphs, so UI textures can be redrawn in
+    English with the original look.
 - Menus/UI: graphics. `menu_card.tex` is a **word atlas** (カード, へんしゅう, こうかん, せんたく,
   けってい, …) that the game composes on screen. Translating it means redrawing each cell; still
   pending, same as `.char`/`.scr`.
