@@ -1,0 +1,45 @@
+# Tasks: Expand story-text capacity (Ganbaride)
+
+> No delta specs: this change is discovery-driven and its behavior depends on the script VM
+> findings; it will produce format documentation and a repacker instead of new specified behavior.
+
+## Phase 0 — Script VM discovery
+
+- [ ] Catalog every opcode around `adt_*` records (`00`, `02`, `04`, `16 FE FE`, `62 FE FE`,
+      `63 FE FE`, …) with a dump tool and samples from two scenes.
+- [ ] Determine whether the `u32` values after `62/63 FE FE` are file offsets, resource IDs or RAM
+      addresses (compare against member size and known strings/textures).
+- [ ] Check for absolute jumps/pointers into the script stream; document control flow.
+- [ ] Write the findings in `docs/ganbaride-adt.md`.
+
+## Phase 1 — Expansion viability test
+
+- [ ] Patch one prologue record with +20 and +40 bytes (shift the rest of the stream) and test in
+      the emulator: does the scene continue correctly?
+- [ ] Test a record at the end of a page and one before a scene change.
+- [ ] Record the result (works / breaks / partially) with screenshots.
+
+## Phase 2 — Repacker
+
+- [ ] Implement `ganbaride-expand`: rewrite an `adt_*.bin` member with variable line lengths,
+      keep the `00` terminators and opcodes, and patch absolute references if they exist.
+- [ ] Grow the ADD member and recompress the LZS; relocate the `.paz` when needed (existing
+      patcher path).
+- [ ] Unit tests with synthetic scripts (same length, longer, shorter, multi-page).
+
+## Phase 3 — Translation with real budgets
+
+- [ ] Regenerate the page translations without the per-line squeeze; enforce the renderer's
+      characters-per-line limit.
+- [ ] Editorial pass over prologue and two scenes.
+- [ ] Emulator QA; document remaining limits (box width, memory).
+
+## Fallback (only if expansion fails)
+
+- [ ] Add ASCII glyphs to `adv_font` (replace unused slots, draw Latin glyphs) for 1-byte text.
+- [ ] Re-run the pipeline with ASCII budgets.
+
+## Close
+
+- [ ] Update `README.md`, `docs/workflow.md`, `docs/per-game-notes.md`.
+- [ ] Commit and push; archive with the user's validation.
