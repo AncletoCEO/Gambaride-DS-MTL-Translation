@@ -7,8 +7,12 @@ The story renderer prints one `adt_*` record per line. Each record is an inline
 the original Japanese text length (many lines allow only 3-4 full-width characters). The current
 build word-wraps English into those budgets, so lines are still truncated and terse.
 
-Other fan translations solve this by patching the game to accept longer text. This change
-investigates and implements that capacity expansion so the script reads naturally.
+The same font also has a **case limitation**: `adv_font.bin` only maps full-width **uppercase**
+(`Ａ`–`Ｚ`), digits, kana and a limited kanji set. There are no lowercase glyphs (only `ｏ` and
+`ｒ` appear as isolated entries), so every sentence is rendered in capitals, which reads badly.
+
+Other fan translations solve these problems by patching the game. This change investigates and
+implements both capacity expansion and mixed-case support.
 
 ## Proposed change
 
@@ -31,6 +35,13 @@ Discovery first, then the least invasive implementation that works:
    encoder uses 1 byte per character instead of 2 (doubles effective capacity without changing
    record sizes). Requires replacing unused glyph slots and drawing the Latin glyphs into the
    atlas; evaluated only if expansion fails.
+6. **Mixed case (font patch).** Extend `adv_font.bin`/`adv_font.tex` with lowercase glyphs:
+   - source real lowercase bitmaps from the ROM's `fonts.NFTR` if it contains ASCII glyphs, or
+     render an 8x16 pixel font matching the atlas style;
+   - replace unused/rare glyph slots (the table includes a limited kanji set that is not needed
+     once the script is translated) with `ａ`–`ｚ` and the missing ASCII punctuation;
+   - keep the 32x16 glyph grid and the existing full-width uppercase mapping intact.
+   The same font is used by the UI textures, so menus inherit the lowercase support.
 
 ## Scope
 
