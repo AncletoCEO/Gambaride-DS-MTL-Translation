@@ -21,6 +21,64 @@ from pathlib import Path
 
 SUPPORTED_SHA1 = "029acbe552a0354d7f7ee5778524f444813d6766"
 MARKER = b"\x60\xfe\xfe"
+FULLWIDTH_SPACE = "\u3000"
+
+_PUNCTUATION = {
+    ".": "\uff0e", ",": "\uff0c", "!": "\uff01", "?": "\uff1f", "-": "\u2212",
+    "/": "\uff0f", "&": "\uff06", "+": "\uff0b", "(": "\uff08", ")": "\uff09",
+    ":": "\u30fb", ";": "\u30fb", "'": "", '"': "", "%": "", "*": "", "#": "",
+    "@": "", "[": "\uff08", "]": "\uff09", "{": "", "}": "", "<": "", ">": "",
+    "=": "", "_": "", "\\": "", "|": "", "~": "", "^": "", "`": "",
+}
+
+
+def to_fullwidth(text: str) -> str:
+    output = []
+    for char in text:
+        if char == " ":
+            output.append(FULLWIDTH_SPACE)
+        elif "A" <= char <= "Z":
+            output.append(chr(0xFF21 + ord(char) - ord("A")))
+        elif "a" <= char <= "z":
+            output.append(chr(0xFF21 + ord(char) - ord("a")))
+        elif "0" <= char <= "9":
+            output.append(chr(0xFF10 + ord(char) - ord("0")))
+        elif char in _PUNCTUATION:
+            output.append(_PUNCTUATION[char])
+        elif 0x3000 <= ord(char) <= 0x30FF or 0x4E00 <= ord(char) <= 0x9FFF:
+            output.append(char)
+    return "".join(output)
+
+
+def encode_fullwidth(text: str, byte_len: int) -> bytes | None:
+    converted = to_fullwidth(text)
+    max_chars = byte_len // 2
+    if len(converted) > max_chars:
+        converted = converted[:max_chars]
+        space = converted.rfind(FULLWIDTH_SPACE)
+        if space > 0:
+            converted = converted[:space]
+        converted = converted.rstrip(FULLWIDTH_SPACE)
+    try:
+        encoded = converted.encode("shift_jis")
+    except UnicodeEncodeError:
+        return None
+    if len(encoded) % 2:
+        encoded += b" "
+    if len(encoded) > byte_len:
+        return None
+    pad = byte_len - len(encoded)
+    return encoded + FULLWIDTH_SPACE.encode("shift_jis") * (pad // 2) + (b" " if pad % 2 else b"")
+
+
+def encode_ascii(text: str, byte_len: int) -> bytes | None:
+    try:
+        encoded = text.encode("ascii")
+    except UnicodeEncodeError:
+        return None
+    if len(encoded) > byte_len:
+        return None
+    return encoded + b" " * (byte_len - len(encoded))
 
 
 def u32(data: bytes | bytearray, offset: int) -> int:
@@ -259,16 +317,15 @@ def main(argv: list[str] | None = None) -> int:
                 if not text:
                     missing += 1
                     continue
-                try:
-                    encoded = text.encode("ascii")
-                except UnicodeEncodeError:
-                    non_ascii += 1
-                    continue
                 length = int(patch["l"])
-                if len(encoded) > length:
+                if patch.get("x") == "marker":
+                    payload = encode_fullwidth(text, length)
+                else:
+                    payload = encode_ascii(text, length)
+                if payload is None:
                     overflows += 1
                     if len(details) < 10:
-                        details.append(f"overflow {patch['k']}: {text!r} needs {len(encoded)} > {length}")
+                        details.append(f"overflow {patch['k']}: {text!r} does not fit {length} bytes")
                     continue
                 offset = int(patch["o"])
                 if patch.get("x") == "marker":
@@ -276,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
                     if bytes(member_data[prefix : prefix + 3]) != MARKER:
                         print(f"error: marker mismatch in {member_name} at {offset:#x}", file=sys.stderr)
                         return 4
-                member_data[offset : offset + length] = encoded + b" " * (length - len(encoded))
+                member_data[offset : offset + length] = payload
                 patched += 1
                 changed = True
             add[member_offset : member_offset + member_size] = member_data
