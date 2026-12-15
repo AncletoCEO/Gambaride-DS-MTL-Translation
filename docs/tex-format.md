@@ -80,6 +80,10 @@ The API lives in `tools/nds_translate/tex.py`:
   `Finisher`, `Minus`, the packed counter/time tokens `まい`/`あと`/`びょう` (rendered as
   `pcs`/`left`/`sec`) and the large title `Complete Scan Mode` are translated; digits and
   graphics are untouched.
+- `freeride_cardgetBG.tex` (`fk_gm_m2d1/2.paz`, 8bpp 512x128, two 256x128 halves): logo
+  `カードでくじ` replaced with a `CARD LOTTERY` badge on both halves by
+  `edit_freeride_cardget_bg`; the ~4px microtext inside the card graphic is unreadable and kept
+  as decorative art.
 - `CF_text.tex` (8bpp 512x16) already contains English (`C:COMPLETE COMPLETE`), so it is not
   modified. `chXX_01.tex`/`chXX_02.tex` and `tut_U*.tex` are portrait/art textures with no text.
 - `pictwatch.paz/photo_UP.char` is a 4bpp tiled 256x256 full-screen bitmap for

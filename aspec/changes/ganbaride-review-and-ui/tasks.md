@@ -76,6 +76,9 @@
       no referenciados del atlas). Se conservan los gráficos (cajas grises, línea, START).
       Descubierto el formato `.spr3d`, que da las coordenadas UV de cada sprite
       (ver `docs/tex-format.md`).
+- [x] `freeride_cardgetBG.tex` (8bpp 512x128, dos mitades en `fk_gm_m2d1/2.paz`): traducido el
+      logo `カードでくじ` por un badge `CARD LOTTERY` en ambas mitades con `edit_freeride_cardget_bg`.
+      El microtexto de ~4px dentro de la tarjeta es ilegible y se conserva como detalle gráfico.
 - [x] `CF_text.tex`: verificada con el decode 8bpp correcto; ya está en inglés
       (`C:COMPLETE COMPLETE`), no requiere edición.
 - [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.

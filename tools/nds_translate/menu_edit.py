@@ -590,6 +590,88 @@ def edit_ver_title_char(data: bytes, version: int) -> bytes:
     return replace_pixels(data, bytes(pixels), image=texture)
 
 
+def edit_freeride_cardget_bg(data: bytes) -> bytes:
+    from PIL import Image, ImageDraw, ImageFont
+
+    texture = parse(data)
+    width, height = texture.width, texture.height
+    original = Image.new("RGB", (width, height))
+    source = original.load()
+    for y in range(height):
+        for x in range(width):
+            source[x, y] = texture.palette[texture.index_at(x, y)]
+    image = original.copy()
+    draw = ImageDraw.Draw(image)
+    face = None
+    box = None
+    for size in range(30, 7, -1):
+        candidate = ImageFont.load_default(size=size)
+        bounds = candidate.getbbox("CARD LOTTERY")
+        if bounds[2] - bounds[0] <= 170 and bounds[3] - bounds[1] <= 20:
+            face, box = candidate, bounds
+            break
+    if face is None or box is None:
+        face = ImageFont.load_default(size=12)
+        box = face.getbbox("CARD LOTTERY")
+    tw = box[2] - box[0]
+    th = box[3] - box[1]
+    for half in (0, 256):
+        draw.rounded_rectangle(
+            (half + 34, 0, half + 232, 31),
+            radius=14,
+            fill=(14, 20, 34),
+            outline=(255, 205, 60),
+            width=3,
+        )
+        draw.rounded_rectangle(
+            (half + 38, 3, half + 228, 29),
+            radius=11,
+            outline=(255, 232, 150),
+            width=1,
+        )
+        tx = half + (256 - tw) // 2 - box[0]
+        ty = (32 - th) // 2 - box[1]
+        draw.text(
+            (tx, ty),
+            "CARD LOTTERY",
+            font=face,
+            fill=(255, 245, 200),
+            stroke_width=1,
+            stroke_fill=(90, 40, 10),
+        )
+    palette = texture.palette
+    cache: dict[tuple[int, int, int], int] = {}
+
+    def nearest(rgb: tuple[int, int, int]) -> int:
+        cached = cache.get(rgb)
+        if cached is not None:
+            return cached
+        best_index = 0
+        best_distance = None
+        for index, color in enumerate(palette):
+            distance = (
+                (rgb[0] - color[0]) ** 2
+                + (rgb[1] - color[1]) ** 2
+                + (rgb[2] - color[2]) ** 2
+            )
+            if best_distance is None or distance < best_distance:
+                best_distance = distance
+                best_index = index
+        cache[rgb] = best_index
+        return best_index
+
+    pixels = bytearray(texture.pixels)
+    for half in (0, 256):
+        for y in range(0, 32):
+            for x in range(34, 233):
+                old = original.getpixel((half + x, y))
+                new = image.getpixel((half + x, y))
+                if new != old:
+                    position = y * width + half + x
+                    pixels[position] = nearest(new)
+    return replace_pixels(data, bytes(pixels), image=texture)
+
+
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
@@ -663,6 +745,9 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             elif match is not None:
                 original = read_member(add_data, member)
                 edited = edit_ver_title_char(original, int(match.group(1)))
+            elif member == "freeride_cardgetBG.tex":
+                original = read_member(add_data, member)
+                edited = edit_freeride_cardget_bg(original)
             else:
                 continue
             diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
