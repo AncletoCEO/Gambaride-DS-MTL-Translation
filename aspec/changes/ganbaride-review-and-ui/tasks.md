@@ -79,17 +79,19 @@
 - [x] `CF_text.tex`: verificada con el decode 8bpp correcto; ya está en inglés
       (`C:COMPLETE COMPLETE`), no requiere edición.
 - [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.
-- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): traducidos 19 rects aislados de texto
+- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): traducidos 20 rects aislados de texto
       (`STAMINA`/`ATTACK`/`DEFENSE`/`FINISHER`, `ACCEL`, `JUNGLE`, `CANAL`, `PARK`, `MIGHTY`,
       `STN`, `ALLEY`, `SHOPPING`, `GAME`, `CENTER`, `TV`, `CORNER`, `PENGUIN`, `BIG AREA`) con
-      `edit_spotname01`. Pendientes: rects solapados (piezas de palabras compuestas) y el grid de
-      glifos kana 12x12 que los registros `.spr3d` combinan para nombres dinámicos; requiere
-      mapear la composición antes de editar.
+      `edit_spotname01`. **Bloqueo**: los rects solapados comparten píxeles con prefijos recortados
+      (p. ej. `ジムショ` r056 contiene `ジム` r057; `ヘンデンショ` r032 contiene r033; el grid de
+      kana r059/r060 se recorta por glifos individuales). No se pueden traducir de forma
+      independiente sin reempaquetar el atlas y actualizar los quads `.spr3d`; pendiente decidir
+      si se repackea o se deja como fuente/arte.
 - [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): traducidos 14 rects de palabras aislados
       (`SHOPPING CENTER`, `DELUSION`, `AREA`, `PENGUIN`, `POWER`, `BIG AREA`, `SHOPPING`, `GAME`,
-      `CENTER`, `TV`, `JUNGLE`, `PARK`, `MIGHTY STN`, `ALLEY`) con `edit_story_map0`. Pendientes
-      los fragmentos solapados/compuestos y las etiquetas estilizadas; revisar composición antes
-      de editar. `story_map0.spr3d` da 123 rects.
+      `CENTER`, `TV`, `JUNGLE`, `PARK`, `MIGHTY STN`, `ALLEY`) con `edit_story_map0`. Mismo
+      bloqueo que `spotname01`: los grupos solapados (p. ej. r099-r114 bajo y r005-r040) comparten
+      píxeles/prefijos; requieren reempaquetar o dejar como arte. `story_map0.spr3d` da 123 rects.
 - [ ] `name_font_3d.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas de glifos japonés para nombres 3D;
       revisar cómo lo usa el juego antes de tocar (no es texto plano editable).
 - [x] Reinsertar las texturas y validar el roundtrip ADD/LZS (patches de fuente + button3D,

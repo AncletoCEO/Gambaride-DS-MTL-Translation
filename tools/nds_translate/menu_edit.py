@@ -217,6 +217,7 @@ SPOTNAME01_RECTS: list[tuple[int, int, int, int, str]] = [
     (212, 36, 44, 12, "ATTACK"),
     (212, 48, 44, 12, "DEFENSE"),
     (212, 60, 44, 12, "FINISHER"),
+    (144, 36, 36, 12, "ATTACK"),
     (204, 72, 40, 8, "ACCEL"),
     (172, 80, 36, 12, "JUNGLE"),
     (208, 80, 48, 12, "CANAL"),
