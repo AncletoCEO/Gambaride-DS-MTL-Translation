@@ -28,7 +28,8 @@
       こうかん, はずす, けってい, とろく, カードビュワー y filas de fuente chica).
 - [x] Traducir `button3D.tex` (ambas copias en `fk_gm_m2d1/2.paz`) con 2 líneas de 16px centradas.
 - [ ] Traducir `info_back.tex` (sin texto visible en la textura: solo fondo).
-- [ ] Traducir `mes_scan.tex`, `mes_trade.tex` y `err_connect.tex`.
+- [x] Traducir `mes_trade.tex` (7 mensajes principales; quedan fragmentos dinámicos y `mes_scan.tex`).
+- [ ] Resolver el formato de `mes_scan.tex` (decodifica como ruido) y `err_connect.tex`.
 - [x] Reinsertar la textura y validar el roundtrip ADD/LZS (5.635 bytes verificados en la ROM
       final).
 - [x] Renderizar el catálogo de pantallas `.scr` + `.char` con `ganbaride-scr-dump` (13 pantallas
