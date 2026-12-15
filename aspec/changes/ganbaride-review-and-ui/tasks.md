@@ -53,7 +53,10 @@
 - [x] Traducir `button3D.tex` (ambas copias en `fk_gm_m2d1/2.paz`) en 4bpp 256x256: 4 líneas de
       instrucciones (`Play Match / Buy a Card / Purchase`, `Hard / Normal / Easy / Game`,
       `Difficulty / Set opponent strength!`, `Choose difficulty`). Corrige el parche 8bpp previo.
-- [ ] Traducir `info_back.tex` (sin texto visible en la textura: solo fondo).
+- [x] `info_back.tex`: verificada como fondo sin texto visible; no requiere edición.
+- [x] Corregido `linefill._glossary_fix`: `Hades` ya no se convierte en `Doctor Doctor Hades`
+      cuando el texto ya trae `Doctor Hades` (test añadido). La pasada editorial completa de
+      `translations-full.jsonl` (417 líneas vacías y truncados) sigue pendiente.
 - [x] Traducir `mes_trade.tex` completo (`ycard.paz`, 4bpp 256x128): las 8 filas de mensajes se
       reescribieron con `fonts.NFTR` y cadenas compartidas consistentes (`Faves:`/`Card `/
       `Trade ` prefixes, `ed!`/`ed?` suffix, `card deleted?`, `same card already!`, etc.). Como los

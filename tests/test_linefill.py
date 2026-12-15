@@ -1,5 +1,11 @@
-from tools.nds_translate.linefill import _split_query, _wrap_fullwidth
+from tools.nds_translate.linefill import _glossary_fix, _split_query, _wrap_fullwidth
 from tools.nds_translate.textfmt import FULLWIDTH_SPACE
+
+
+def test_glossary_fix_does_not_duplicate_doctor_hades():
+    assert _glossary_fix("Doctor Hades") == "Doctor Hades"
+    assert _glossary_fix("Hades appears") == "Doctor Hades appears"
+    assert _glossary_fix("Doctor Hades meets Hades") == "Doctor Hades meets Doctor Hades"
 
 
 def test_wrap_fullwidth_respects_each_budget():

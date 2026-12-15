@@ -64,7 +64,10 @@ def _glossary_fix(text: str) -> str:
         "Bug": "Bug",
     }
     for wrong, right in replacements.items():
-        text = re.sub(rf"\b{re.escape(wrong)}\b", right, text)
+        if wrong == "Hades":
+            text = re.sub(r"(?<!Doctor )\bHades\b", right, text)
+        else:
+            text = re.sub(rf"\b{re.escape(wrong)}\b", right, text)
     return text
 
 
