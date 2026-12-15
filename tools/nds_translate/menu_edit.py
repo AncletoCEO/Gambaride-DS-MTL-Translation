@@ -19,6 +19,7 @@ MENU_CARD_LABELS: list[tuple[int, int, int, int, str]] = [
     (0, 48, 67, 15, "BINDER"),
     (152, 48, 67, 15, "FAVES"),
     (0, 65, 72, 14, "OTHER"),
+    (160, 64, 96, 15, "SET 7 8 9"),
     (0, 80, 93, 15, "SET1 CARDS"),
     (96, 80, 160, 15, "SET 2 3 4 5 6"),
     (1, 96, 90, 15, "ALL CARDS"),
