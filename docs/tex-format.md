@@ -49,6 +49,8 @@ Decode correctly (visually confirmed): `menu_card.tex` (256x256 4bpp), `menu_car
 
 Pending:
 
+- `mes_scan.tex` (33,320 bytes, header `fmt=5`, `pal_end=552`, `px=32768`): stored pixels do not
+  decode as linear/tiled 4bpp 256x256 nor 8bpp 256x128; needs a separate layout/compression check.
 - Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
   geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
   second color block still missing).
