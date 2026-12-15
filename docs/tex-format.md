@@ -56,8 +56,11 @@ Pending:
   `height = u16 @0x0A`; `parse()` untiles the pixels so the rest of the API stays linear, and
   `replace_pixels()` re-tiles on write. Verified on `key.char` (256x256 keyboard/font atlas with
   kana, ASCII upper/lowercase, digits and symbols).
-- `.scr`: 32x32 16-bit tilemap with a 32-byte header (2,080 bytes per file). Tile format and the
-  associated `.char` asset still need mapping.
+- `.scr`: 32x32 tilemap (32-byte header + 1,024 u16 entries; 2,080 bytes). Entry bits: `0-9`
+  tile index, `10` hflip, `11` vflip, `12-15` palette bank (16 colors per bank from the `.char`
+  palette). `tools/nds_translate/scr.py` parses and renders it with the paired `.char`. Verified
+  on `yttl0.paz/key_bg.scr` (keyboard background); `menu_back1.scr` still renders noisy with the
+  current tileset pairing (needs its own `.char`/tile-base mapping).
 
 Note: `menu_card.tex` is a **word atlas** (カード, へんしゅう, こうかん, せんたく, けってい, とろく,
 はずす, …) that the game composes on screen. Translating it means redrawing each word cell.

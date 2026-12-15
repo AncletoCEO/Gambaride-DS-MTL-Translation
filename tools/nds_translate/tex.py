@@ -85,10 +85,10 @@ def _dimensions(data: bytes | bytearray) -> tuple[int, int, int]:
     fmt2 = _u16(data, 10)
 
     if fmt == CHAR_FORMAT:
-        width = tiles_w * 8
-        height = fmt2
-        if width and height and width * height * 4 // 8 == pixel_size:
-            return width, height, 4
+        for width in (tiles_w * 8, tiles_w):
+            height = fmt2
+            if width and height and width * height * 4 // 8 == pixel_size:
+                return width, height, 4
         raise ValueError("cannot infer char texture dimensions")
 
     if tiles_h > 1:
