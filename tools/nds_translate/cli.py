@@ -550,6 +550,37 @@ def cmd_ganbaride_menu_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ganbaride_scr_dump(args: argparse.Namespace) -> int:
+    from .paz.add import read_member
+    from .paz.ganbaride import iter_paz_archives
+    from .scr import save_png as save_scr_png
+    from .tex import parse as parse_tex
+
+    rom = Rom(args.rom)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rendered = 0
+    for rom_file, add_data, members in iter_paz_archives(rom):
+        for name in sorted(members):
+            if not name.endswith(".scr"):
+                continue
+            char_name = name[:-4] + ".char"
+            if char_name not in members:
+                continue
+            try:
+                tileset = parse_tex(read_member(add_data, char_name))
+                save_scr_png(
+                    read_member(add_data, name),
+                    tileset,
+                    out / f"{rom_file.name[:-4]}__{name[:-4]}.png",
+                )
+                rendered += 1
+            except Exception as error:
+                print(f"skip {rom_file.name}/{name}: {error}", file=sys.stderr)
+    print(f"Rendered {rendered} .scr screens to {out}")
+    return 0
+
+
 def cmd_budget(args: argparse.Namespace) -> int:
     manifest = load_manifest(args.manifest)
     report = budget_report(manifest)
@@ -803,6 +834,13 @@ def build_parser() -> argparse.ArgumentParser:
     gb_menu.add_argument("rom")
     gb_menu.add_argument("--out", required=True)
     gb_menu.set_defaults(func=cmd_ganbaride_menu_build)
+
+    gb_scr = subparsers.add_parser(
+        "ganbaride-scr-dump", help="Render every .scr + .char pair to PNG"
+    )
+    gb_scr.add_argument("rom")
+    gb_scr.add_argument("--out", required=True)
+    gb_scr.set_defaults(func=cmd_ganbaride_scr_dump)
 
     gb_inject = subparsers.add_parser("ganbaride-inject", help="Inject LZS+ADD text")
     gb_inject.add_argument("rom")
