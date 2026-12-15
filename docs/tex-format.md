@@ -65,9 +65,16 @@ The API lives in `tools/nds_translate/tex.py`:
 - `button3D.tex` (both `fk_gm_m2d1/2.paz` copies) and `err_connect.tex` are fully translated
   (fixing the earlier 8bpp button3D patch): 4 bottom instruction lines and the two error
   messages, rendered with mixed-case English using `fonts.NFTR`.
-- `menu_card2.tex`: bottom help line and the "Card not owned" label are translated. The top
-  decorative half and right-column callouts (lines 9-11, 13-15) are still pending; they overlap
-  patterned/dotted backgrounds and need fragment rectangles mapped before editing.
+- `menu_card2.tex`: labels/help lines at y128-223 are translated (`Card not owned`, `Owned`,
+  `Your Cards`, `Rival's Cards`, and both tips). The top half is digit/art sprites (no Japanese
+  text). Only the tiny stylized label at y240-255 (x154-207) is still pending.
+- `select3D.tex` (`fk_gm_m2d.paz`, 4bpp 256x256): embossed `Freeride Mode` title (y40-54) and
+  `Not enough GP!` message (y97-110) translated; background indices 0/1/2 are near-black so the
+  flat clear is invisible.
+- `mmenu_under0.tex` (`yttl1.paz`, 8bpp 256x256): dense Japanese main-menu help text over
+  patterned art; needs per-box mapping. `mmenu_under1.tex` has no text.
+- `CF_scanUP01.tex` (`fk_cmpscan.paz`, 4bpp 256x256): Japanese stat/scan labels embedded among
+  card grids/graphics; needs band-by-band rectangle mapping.
 - `mes_scan.tex`: decoded as 256x256 4bpp (16 rows of 16px, mixed 12px NFTR fragments and
   8px `card_font` fragments, plus some right-side graphics). Translation pending; the atlas
   packs partial phrases that the game composes, so it needs fragment-by-fragment rectangles.

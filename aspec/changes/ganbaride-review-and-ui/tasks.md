@@ -50,16 +50,26 @@
 - [x] Traducir `mes_trade.tex` (7 mensajes principales; quedan fragmentos dinámicos y `mes_scan.tex`).
 - [x] Traducir `err_connect.tex` (4bpp 256x64): `One moment...` y
       `Lost connection to opponent!` (fondo inferior índice 8, texto 15).
-- [ ] `menu_card2.tex` (4bpp 256x256): traducidas `Card not owned` (y128-143) y la frase de ayuda
-      `Charge in! Watch your foe! Guard up!` (y192-207). Pendientes: mitad superior decorativa y
-      llamadas de la columna derecha (líneas 9-11, 13-15) que se superponen a fondos punteados;
-      falta mapear rectángulos de cada fragmento.
+- [ ] `menu_card2.tex` (4bpp 256x256): traducidas `Card not owned` (y128-143), las etiquetas
+      derechas `Owned` (y144-159), `Your Cards` (y160-175), `Rival's Cards` (y176-191) y las dos
+      frases de ayuda (`Charge in! Watch your foe! Guard up!` y
+      `Blast the foe! Leave support to me!`, y192-223). La mitad superior son dígitos/arte sin
+      texto japonés. Pendiente: etiqueta pequeña de y240-255 (x154-207), estilizada y sin
+      identificar.
+- [x] Traducir `select3D.tex` (4bpp 256x256): título `Freeride Mode` y mensaje `Not enough GP!`
+      (mismo estilo embossed del resto; fondo índices 0/1/2 casi negros).
+- [ ] `mmenu_under0.tex` (8bpp 256x256, `yttl1.paz`): contiene texto japonés extenso de ayuda del
+      menú principal sobre arte/patrones; requiere mapear cada caja/fondo antes de traducir.
+      `mmenu_under1.tex` no mostró texto.
+- [ ] `CF_scanUP01.tex` (4bpp 256x256, `fk_cmpscan.paz`): etiquetas japonesas de stats/scan
+      superpuestas a rejillas y gráficos; requiere mapear rectángulos por banda antes de editar.
 - [ ] `mes_scan.tex` (4bpp 256x256): formato resuelto (16 filas de 16px; fragmentos en fuente
       NFTR 12px y `card_font` 8px + gráficos a la derecha en algunas filas). OCR japones por
       línea en `out/`/scratch: pendiente traducir fragmento por fragmento (el atlas empaqueta
       frases parciales que el juego compone).
 - [x] Reinsertar las texturas y validar el roundtrip ADD/LZS (patches de fuente + button3D,
-      mes_trade, menu_card, err_connect, menu_card2; ROM reconstruida con 0 missing/overflows).
+      mes_trade, menu_card, err_connect, menu_card2, select3D; ROM reconstruida con
+      0 missing/overflows).
 - [x] Renderizar el catálogo de pantallas `.scr` + `.char` con `ganbaride-scr-dump` (13 pantallas
       en `out/ui-scr`); el resto se omite hasta resolver sus dimensiones/paleta.
 - [ ] Traducir las pantallas `.scr` con texto y las texturas `.tex` restantes (además de

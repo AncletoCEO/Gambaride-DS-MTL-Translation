@@ -62,7 +62,16 @@ ERR_CONNECT_BOTTOM_BOX = (0, 47, 200, 17, 8, 15, (2, 47), "Lost connection to op
 
 MENU_CARD2_LINES: list[tuple[int, int, int, int, int, int, tuple[str, int, int]]] = [
     (158, 128, 98, 16, 0, 15, ("Card not owned", 161, 93)),
+    (203, 144, 53, 16, 0, 15, ("Owned", 204, 50)),
+    (192, 160, 64, 16, 0, 15, ("Your Cards", 193, 62)),
+    (179, 176, 77, 16, 0, 15, ("Rival's Cards", 181, 73)),
     (0, 192, 256, 16, 0, 15, ("Charge in! Watch your foe! Guard up!", 2, 252)),
+    (0, 208, 224, 16, 0, 15, ("Blast the foe! Leave support to me!", 2, 220)),
+]
+
+SELECT3D_LINES: list[tuple[int, int, int, int, int, int, tuple[str, int, int]]] = [
+    (0, 40, 130, 15, 0, 15, ("Freeride Mode", 2, 126)),
+    (0, 97, 130, 14, 0, 15, ("Not enough GP!", 2, 126)),
 ]
 
 
@@ -182,6 +191,15 @@ def edit_menu_card2(data: bytes, font) -> bytes:
     return _edit_4bpp_texture(data, 256, draw)
 
 
+def edit_select3d(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        for x, y, width, height, bg, color, (text, tx, max_width) in SELECT3D_LINES:
+            fill_rect(pixels, texture, x, y, width, height, bg)
+            _stamp_fitted(pixels, texture, font, text, tx, y, max_width, color)
+
+    return _edit_4bpp_texture(data, 256, draw)
+
+
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
@@ -218,6 +236,8 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("err_connect.tex", edit_err_connect, nitro))
         if "menu_card2.tex" in members:
             targets.append(("menu_card2.tex", edit_menu_card2, nitro))
+        if "select3D.tex" in members:
+            targets.append(("select3D.tex", edit_select3d, nitro))
         for member, editor, editor_font in targets:
             original = read_member(add_data, member)
             edited = editor(original, editor_font)
