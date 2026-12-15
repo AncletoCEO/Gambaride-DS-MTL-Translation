@@ -78,9 +78,16 @@ The API lives in `tools/nds_translate/tex.py`:
   `メインメニュー`, `ストーリー`, etc.). Translation needs the per-fragment crop rectangles used
   by the game. `mmenu_under1.tex` has no text.
 - `CF_scanUP01.tex` (`fk_cmpscan.paz`, 4bpp 256x256): stat labels `Stamina`, `Attack`, `Defense`,
-  `Finisher` and the large title `Complete Scan Mode` are translated. The small `マイナス` label
-  and the packed counter/time tokens `まい`/`あと`/`びょう` are still pending because the game
-  composes them around numbers.
+  `Finisher`, `Minus`, the packed counter/time tokens `まい`/`あと`/`びょう` (rendered as
+  `pcs`/`left`/`sec`) and the large title `Complete Scan Mode` are translated; digits and
+  graphics are untouched.
+- `CF_text.tex` (8bpp 512x16) already contains English (`C:COMPLETE COMPLETE`), so it is not
+  modified. `chXX_01.tex`/`chXX_02.tex` and `tut_U*.tex` are portrait/art textures with no text.
+- `spotname01.tex` (`adv_cmn0.paz`, 4bpp 256x256): packed atlas with stat labels, icons,
+  `LEVEL UP`, place names and menu words; needs per-fragment rectangle mapping.
+- `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): map/background with Japanese area-name lists;
+  needs per-fragment mapping. `name_font_3d.tex` (`adv_cmn0.paz`) is a Japanese 3D name glyph
+  atlas, not plain editable text.
 - `mes_scan.tex`: decoded as 256x256 4bpp (16 rows of 16px, mixed 12px NFTR fragments and
   8px `card_font` fragments, plus some right-side graphics). Translation pending; the atlas
   packs partial phrases that the game composes, so it needs fragment-by-fragment rectangles.

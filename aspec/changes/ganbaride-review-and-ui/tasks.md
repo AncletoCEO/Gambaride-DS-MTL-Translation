@@ -66,11 +66,20 @@
       `つうしん`, mensajes de guardado/conexión, etc.). Pendiente: mapear los rectángulos de cada
       fragmento que recorta el juego antes de redibujar en inglés. `mmenu_under1.tex` no mostró
       texto.
-- [ ] `CF_scanUP01.tex` (4bpp 256x256, `fk_cmpscan.paz`): traducidas las etiquetas principales
-      `Stamina`/`Attack`/`Defense`/`Finisher` (x0-55, filas y20-79) y el título
-      `Complete Scan Mode` (x2-183, y131-148, fuente grande). Pendientes los fragmentos pequeños
-      `マイナス` y los tokens separados `まい`/`あと`/`びょう` (contador/tiempo que el juego compone
-      con números), más los dígitos y gráficos.
+- [x] `CF_scanUP01.tex` (4bpp 256x256, `fk_cmpscan.paz`): traducidas las etiquetas principales
+      `Stamina`/`Attack`/`Defense`/`Finisher` (x0-55, filas y20-79), `Minus`, los tokens
+      `まい`/`あと`/`びょう` como `pcs`/`left`/`sec` y el título `Complete Scan Mode` (x2-183,
+      y131-148, fuente grande). Dígitos y gráficos quedan igual.
+- [x] `CF_text.tex`: verificada con el decode 8bpp correcto; ya está en inglés
+      (`C:COMPLETE COMPLETE`), no requiere edición.
+- [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.
+- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas empaquetado con etiquetas de stats
+      (`タイリョク`/`コウゲキ`/`ボウギョ`/`ヒッサツ`/`アクティブ`), iconos, `LEVEL UP`, nombres de
+      lugares y menús; requiere mapear rectángulos de fragmentos antes de traducir.
+- [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): mapa/fondo con listas de nombres de zonas en
+      japonés; requiere mapear fragmentos antes de traducir.
+- [ ] `name_font_3d.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas de glifos japonés para nombres 3D;
+      revisar cómo lo usa el juego antes de tocar (no es texto plano editable).
 - [ ] `mes_scan.tex` (4bpp 256x256): formato resuelto (16 filas de 16px; fragmentos en fuente
       NFTR 12px y `card_font` 8px + gráficos a la derecha en algunas filas). OCR japones por
       línea en `out/`/scratch: pendiente traducir fragmento por fragmento (el atlas empaqueta
