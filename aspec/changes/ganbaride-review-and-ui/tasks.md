@@ -7,6 +7,8 @@
       componentes de `menu_card.tex`).
 - [x] Confirmar el decode de las texturas a redibujar (`menu_card.tex`, `menu_card2.tex`,
       `button3D.tex`, `info_back.tex`, `mes_scan.tex`, `mes_trade.tex`, `err_connect.tex`).
+      Corregido: `menu_card2`/`mes_scan`/`button3D`/`err_connect` son 4bpp bancadas
+      (256x256 / 256x64), no 8bpp; `parse()` deriva la altura de `pixel_size * 2 / 256`.
 
 ## Fase 1 — Revisión de la historia
 
@@ -16,30 +18,47 @@
       para líneas de 3-4 caracteres.
 - [ ] Pasada de consistencia contra `docs/glossary-en.md`.
 - [ ] Regenerar la ROM y verificar el prólogo completo en emulador.
+- [ ] Nota: la pasada editorial de historia (50,420 copias / 13,652 únicas) sigue pendiente.
 
 ## Fase 2 — Menús gráficos
 
 - [x] Implementar `stamp_text(texture, text, x, y, color)` con `font.py` y los helpers de píxel en
       `tex.py`.
+- [x] Agregar `NitroFont` (`ds_font.paz/fonts.NFTR`, 12x16, ASCII con minúsculas + japonés) y
+      renderizado mixto con fallback Pillow para cajas estrechas.
 - [x] Primera pasada del atlas de palabras (`menu_card.tex`): CARD, EDIT, TRADE SELECT, BINDER,
       FAVES, OTHER, SET1 CARDS, SET 2 3 4 5 6, ALL CARDS, TOY CARDS (10 etiquetas, 5.635 bytes
       parcheados; patch en `data/ganbaride/texture-patches.json`).
 - [ ] Traducir las etiquetas restantes de `menu_card.tex` (ジャンボカード, しんちゃく, おくる,
       こうかん, はずす, けってい, とろく, カードビュワー y filas de fuente chica).
-- [x] Traducir `button3D.tex` (ambas copias en `fk_gm_m2d1/2.paz`) con 2 líneas de 16px centradas.
+- [x] Traducir `button3D.tex` (ambas copias en `fk_gm_m2d1/2.paz`) en 4bpp 256x256: 4 líneas de
+      instrucciones (`Play Match / Buy a Card / Purchase`, `Hard / Normal / Easy / Game`,
+      `Difficulty / Set opponent strength!`, `Choose difficulty`). Corrige el parche 8bpp previo.
 - [ ] Traducir `info_back.tex` (sin texto visible en la textura: solo fondo).
 - [x] Traducir `mes_trade.tex` (7 mensajes principales; quedan fragmentos dinámicos y `mes_scan.tex`).
-- [ ] Resolver el formato de `mes_scan.tex` (decodifica como ruido) y `err_connect.tex`.
-- [x] Reinsertar la textura y validar el roundtrip ADD/LZS (5.635 bytes verificados en la ROM
-      final).
+- [x] Traducir `err_connect.tex` (4bpp 256x64): `One moment...` y
+      `Lost connection to opponent!` (fondo inferior índice 8, texto 15).
+- [ ] `menu_card2.tex` (4bpp 256x256): traducidas `Card not owned` (y128-143) y la frase de ayuda
+      `Charge in! Watch your foe! Guard up!` (y192-207). Pendientes: mitad superior decorativa y
+      llamadas de la columna derecha (líneas 9-11, 13-15) que se superponen a fondos punteados;
+      falta mapear rectángulos de cada fragmento.
+- [ ] `mes_scan.tex` (4bpp 256x256): formato resuelto (16 filas de 16px; fragmentos en fuente
+      NFTR 12px y `card_font` 8px + gráficos a la derecha en algunas filas). OCR japones por
+      línea en `out/`/scratch: pendiente traducir fragmento por fragmento (el atlas empaqueta
+      frases parciales que el juego compone).
+- [x] Reinsertar las texturas y validar el roundtrip ADD/LZS (patches de fuente + button3D,
+      mes_trade, menu_card, err_connect, menu_card2; ROM reconstruida con 0 missing/overflows).
 - [x] Renderizar el catálogo de pantallas `.scr` + `.char` con `ganbaride-scr-dump` (13 pantallas
       en `out/ui-scr`); el resto se omite hasta resolver sus dimensiones/paleta.
-- [ ] Traducir las pantallas `.scr` con texto y las texturas `.tex` restantes.
-- [ ] Pasada visual por pantalla en emulador con capturas.
+- [ ] Traducir las pantallas `.scr` con texto y las texturas `.tex` restantes (además de
+      `menu_card2`/`mes_scan`, revisar `CF_scanUP01`, `CF_text`, `spotname01`, `name_font_3d`,
+      `chXX_01`, `story_map0` y tutoriales `fk_tuto*`).
+- [ ] Pasada visual por pantalla en emulador con capturas (melonDS no instalado).
 
 ## Fase 3 — QA y cierre
 
-- [ ] Reporte de cobertura y de bytes por textura.
+- [ ] Reporte de cobertura y de bytes por textura (la cobertura de strings está 100%, falta bytes
+      por textura).
 - [ ] Checklist de emulador: data select, menú principal, card binder, card viewer, instrucciones,
       prólogo y dos escenas.
 - [ ] Actualizar `README.md`, `docs/per-game-notes.md` y `docs/workflow.md`.

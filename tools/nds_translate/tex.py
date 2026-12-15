@@ -78,11 +78,13 @@ def _bpp_for(pixel_size: int, width: int, height: int) -> int | None:
 
 
 def _dimensions(data: bytes | bytearray) -> tuple[int, int, int]:
+    flags = _u16(data, 6)
     tiles_w = _u32(data, 16)
     tiles_h = _u32(data, 20)
     pixel_size = _u32(data, 28)
     fmt = _u16(data, 8)
     fmt2 = _u16(data, 10)
+    palette_size = _u32(data, 24) - HEADER_SIZE
 
     if fmt == CHAR_FORMAT:
         for width in (tiles_w * 8, tiles_w):
@@ -90,6 +92,21 @@ def _dimensions(data: bytes | bytearray) -> tuple[int, int, int]:
             if width and height and width * height * 4 // 8 == pixel_size:
                 return width, height, 4
         raise ValueError("cannot infer char texture dimensions")
+
+    # Banked 4bpp UI textures (16-colour palette banks, 512-byte palette)
+    # whose header height field describes a single 128-line frame while the
+    # pixel block holds the full image (e.g. button3D.tex, menu_card2.tex,
+    # mes_scan.tex, err_connect.tex).
+    if (
+        fmt == 5
+        and flags == 3
+        and tiles_w == 32
+        and tiles_h == 16
+        and palette_size == 512
+        and 0 < pixel_size <= 32768
+        and (pixel_size * 2) % (tiles_w * 8) == 0
+    ):
+        return tiles_w * 8, pixel_size * 2 // (tiles_w * 8), 4
 
     if tiles_h > 1:
         width = tiles_w * 8
@@ -171,6 +188,51 @@ def _tile4(data: bytes, width: int, height: int) -> bytes:
     return bytes(output)
 
 
+def parse_4bpp(data: bytes | bytearray, *, width: int | None = None) -> TextureImage:
+    """Decode a banked 4bpp texture (fmt 5/6 with 16-colour palette banks).
+
+    Several UI assets (``menu_card2.tex``, ``mes_scan.tex``, ``button3D.tex``,
+    ``err_connect.tex``) store a 4bpp linear raster whose height is derived from
+    the pixel block size. ``parse()`` guesses 8bpp for them because the header
+    width/height fields describe one 256x128 frame while the block holds the
+    full 256x256 (or 256x64) image.
+    """
+    if not is_texture(data):
+        raise ValueError("not a tex\\0 texture")
+    fmt = _u16(data, 8)
+    palette_end = _u32(data, 24)
+    pixel_size = _u32(data, 28)
+    if width is None:
+        tiles_w = _u32(data, 16)
+        width = tiles_w * 8 if tiles_w <= 64 else tiles_w
+    if not width or (pixel_size * 2) % width:
+        raise ValueError("cannot infer 4bpp texture dimensions")
+    height = pixel_size * 2 // width
+    palette_size = palette_end - HEADER_SIZE
+    palette_last = fmt == 6
+    if palette_last:
+        palette_offset = len(data) - palette_size
+        pixel_offset = HEADER_SIZE
+    else:
+        palette_offset = HEADER_SIZE
+        pixel_offset = palette_end
+    if pixel_offset + pixel_size > len(data):
+        raise ValueError("pixel block outside the texture")
+    pixels = bytes(data[pixel_offset : pixel_offset + pixel_size])
+    return TextureImage(
+        width=width,
+        height=height,
+        bpp=4,
+        palette=_palette(data, palette_offset, palette_size),
+        pixels=pixels,
+        pixel_offset=pixel_offset,
+        palette_offset=palette_offset,
+        palette_size=palette_size,
+        palette_last=palette_last,
+        tiled=False,
+    )
+
+
 def parse(data: bytes | bytearray) -> TextureImage:
     if not is_texture(data):
         raise ValueError("not a tex\\0 texture")
@@ -230,9 +292,12 @@ def fill_rect(
             set_index(pixels, image, column, row, index)
 
 
-def replace_pixels(data: bytes | bytearray, pixels: bytes) -> bytes:
+def replace_pixels(
+    data: bytes | bytearray, pixels: bytes, *, image: TextureImage | None = None
+) -> bytes:
     """Write a pixel block of the same size back into the texture."""
-    image = parse(data)
+    if image is None:
+        image = parse(data)
     if len(pixels) != len(image.pixels):
         raise ValueError(
             f"pixel block must keep its size ({len(image.pixels)}); got {len(pixels)}"

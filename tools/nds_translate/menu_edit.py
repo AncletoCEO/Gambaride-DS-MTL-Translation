@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .font import load_font, stamp_text
+from .font import load_font, load_nitro_font, stamp_text
 from .paz.add import read_member
 from .paz.ganbaride import iter_paz_archives
 from .rom import Rom
-from .tex import fill_rect, parse, replace_pixels
+from .tex import fill_rect, parse, parse_4bpp, replace_pixels, set_index
 
 # (x, y, width, height, English text) on ycard.paz/menu_card.tex
 MENU_CARD_LABELS: list[tuple[int, int, int, int, str]] = [
@@ -49,6 +49,138 @@ MES_TRADE_LABELS: list[tuple[int, int, int, int, str]] = [
     (1, 80, 249, 15, "Trade done! You own this card!"),
 ]
 
+# 4bpp banked textures: (line top y, fill x, fill width, bg index, color index, [(text, x, max_width)])
+BUTTON3D_LINES: list[tuple[int, int, int, int, list[tuple[str, int, int]]]] = [
+    (192, 240, 0, 15, [("Play Match", 1, 66), ("Buy a Card", 69, 95), ("Purchase", 166, 74)]),
+    (208, 240, 0, 15, [("Hard", 2, 66), ("Normal", 69, 44), ("Easy", 114, 53), ("Game", 169, 71)]),
+    (224, 224, 0, 15, [("Difficulty", 2, 53), ("Set opponent strength!", 57, 165)]),
+    (240, 132, 0, 15, [("Choose difficulty", 1, 129)]),
+]
+
+ERR_CONNECT_TOP_BOX = (0, 32, 200, 15, 0, 15, (4, 31), "One moment...")
+ERR_CONNECT_BOTTOM_BOX = (0, 47, 200, 17, 8, 15, (2, 47), "Lost connection to opponent!")
+
+MENU_CARD2_LINES: list[tuple[int, int, int, int, int, int, tuple[str, int, int]]] = [
+    (158, 128, 98, 16, 0, 15, ("Card not owned", 161, 93)),
+    (0, 192, 256, 16, 0, 15, ("Charge in! Watch your foe! Guard up!", 2, 252)),
+]
+
+
+def _nitro_ink_width(font, text: str) -> int:
+    pen = 0
+    min_x = None
+    max_x = 0
+    for char in text:
+        glyph = font.glyph(char)
+        if glyph is not None:
+            for row in glyph:
+                for gx, value in enumerate(row):
+                    if value:
+                        left = pen + gx
+                        if min_x is None or left < min_x:
+                            min_x = left
+                        if left + 1 > max_x:
+                            max_x = left + 1
+        pen += font.advance(char)
+    if min_x is None:
+        return 0
+    return max_x - min_x
+
+
+def _stamp_fitted(
+    pixels: bytearray,
+    texture,
+    font,
+    text: str,
+    x: int,
+    y: int,
+    max_width: int,
+    color_index: int,
+    *,
+    max_height: int = 14,
+) -> int:
+    """Draw mixed-case text with NFTR when it fits, else with a scaled PIL font."""
+    ink_width = _nitro_ink_width(font, text)
+    if ink_width <= max_width:
+        pen = x
+        min_x = None
+        for char in text:
+            glyph = font.glyph(char)
+            advance = font.advance(char)
+            if glyph is not None:
+                for gy, row in enumerate(glyph):
+                    for gx, value in enumerate(row):
+                        if not value:
+                            continue
+                        if min_x is None or gx < min_x:
+                            min_x = gx
+                        set_index(pixels, texture, pen + gx, y + gy, color_index)
+            pen += advance
+        return pen - x
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    chosen = None
+    for size in range(max_height + 2, 5, -1):
+        pil_font = ImageFont.load_default(size=size)
+        bbox = pil_font.getbbox(text)
+        width = bbox[2] - bbox[0]
+        height = bbox[3] - bbox[1]
+        if width <= max_width and height <= max_height:
+            chosen = (pil_font, bbox, width, height)
+            break
+    if chosen is None:
+        pil_font = ImageFont.load_default(size=6)
+        bbox = pil_font.getbbox(text)
+        chosen = (pil_font, bbox, bbox[2] - bbox[0], bbox[3] - bbox[1])
+    pil_font, bbox, width, height = chosen
+    canvas = Image.new("L", (max(1, width + 2), max(1, height + 2)), 0)
+    ImageDraw.Draw(canvas).text((1 - bbox[0], 1 - bbox[1]), text, font=pil_font, fill=255)
+    offset_y = y + max(0, (max_height - height) // 2) - 1
+    for py in range(canvas.height):
+        for px in range(canvas.width):
+            if canvas.getpixel((px, py)) >= 96:
+                set_index(pixels, texture, x + px - 1, offset_y + py, color_index)
+    return width
+
+
+def _edit_4bpp_texture(data: bytes, width: int, draw) -> bytes:
+    texture = parse_4bpp(data, width=width)
+    pixels = bytearray(texture.pixels)
+    draw(texture, pixels)
+    return replace_pixels(data, bytes(pixels), image=texture)
+
+
+def edit_button3d(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        for y, clear_width, bg, color, chunks in BUTTON3D_LINES:
+            fill_rect(pixels, texture, 0, y, clear_width, 16, bg)
+            for text, x, max_width in chunks:
+                _stamp_fitted(pixels, texture, font, text, x, y - 1, max_width, color)
+
+    return _edit_4bpp_texture(data, 256, draw)
+
+
+def edit_err_connect(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        for x, y, width, height, bg, color, (tx, ty), text in (
+            ERR_CONNECT_TOP_BOX,
+            ERR_CONNECT_BOTTOM_BOX,
+        ):
+            fill_rect(pixels, texture, x, y, width, height, bg)
+            _stamp_fitted(pixels, texture, font, text, tx, ty, width - tx - 4, color)
+
+    return _edit_4bpp_texture(data, 256, draw)
+
+
+def edit_menu_card2(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        for x, y, width, height, bg, color, (text, tx, max_width) in MENU_CARD2_LINES:
+            fill_rect(pixels, texture, x, y, width, height, bg)
+            _stamp_fitted(pixels, texture, font, text, tx, y - 1, max_width, color)
+
+    return _edit_4bpp_texture(data, 256, draw)
+
 
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
@@ -56,15 +188,6 @@ def edit_menu_card(data: bytes, font) -> bytes:
     for x, y, width, height, text in MENU_CARD_LABELS:
         fill_rect(pixels, texture, x, y, width, height, 0)
         stamp_text(pixels, texture, font, text, x + 1, y, 15)
-    return replace_pixels(data, bytes(pixels))
-
-
-def edit_button3d(data: bytes, font) -> bytes:
-    texture = parse(data)
-    pixels = bytearray(texture.pixels)
-    for x, y, width, height, text in BUTTON3D_LINES:
-        fill_rect(pixels, texture, x, y, width, height, 0)
-        stamp_text(pixels, texture, font, text, (texture.width - len(text) * 8) // 2, y, 15)
     return replace_pixels(data, bytes(pixels))
 
 
@@ -81,18 +204,23 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
     from .fontpatch import build_font_patches
 
     font = load_font(rom)
+    nitro = load_nitro_font(rom)
     patches: list[dict[str, object]] = list(build_font_patches(rom))
     for rom_file, add_data, members in iter_paz_archives(rom):
         targets = []
         if "menu_card.tex" in members:
-            targets.append(("menu_card.tex", edit_menu_card))
+            targets.append(("menu_card.tex", edit_menu_card, font))
         if "button3D.tex" in members:
-            targets.append(("button3D.tex", edit_button3d))
+            targets.append(("button3D.tex", edit_button3d, nitro))
         if "mes_trade.tex" in members:
-            targets.append(("mes_trade.tex", edit_mes_trade))
-        for member, editor in targets:
+            targets.append(("mes_trade.tex", edit_mes_trade, font))
+        if "err_connect.tex" in members:
+            targets.append(("err_connect.tex", edit_err_connect, nitro))
+        if "menu_card2.tex" in members:
+            targets.append(("menu_card2.tex", edit_menu_card2, nitro))
+        for member, editor, editor_font in targets:
             original = read_member(add_data, member)
-            edited = editor(original, font)
+            edited = editor(original, editor_font)
             diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
             patches.append(
                 {

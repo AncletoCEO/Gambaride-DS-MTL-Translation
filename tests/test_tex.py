@@ -1,6 +1,6 @@
 import struct
 
-from tools.nds_translate.tex import parse, replace_pixels
+from tools.nds_translate.tex import parse, parse_4bpp, replace_pixels
 
 
 def _palette(count: int = 16) -> bytes:
@@ -90,3 +90,16 @@ def test_index_packing_4bpp():
     assert texture.index_at(1, 0) == 0x1
     assert texture.index_at(2, 0) == 0x4
     assert texture.index_at(3, 0) == 0x3
+
+
+def test_parse_4bpp_derives_height_from_pixel_block():
+    palette = _palette(256)
+    pixels = bytes((index % 16) for index in range(256 * 32 // 2))
+    header = bytearray(_header(fmt=5, tiles_w=32, tiles_h=16, palette_end=40 + len(palette), pixel_size=len(pixels)))
+    data = bytes(header) + palette + pixels
+
+    texture = parse_4bpp(data)
+
+    assert (texture.width, texture.height, texture.bpp) == (256, 32, 4)
+    assert texture.pixels == pixels
+    assert replace_pixels(data, texture.pixels, image=texture) == data

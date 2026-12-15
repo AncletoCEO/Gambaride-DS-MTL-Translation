@@ -32,9 +32,23 @@ Verified:
 | Asset | Dimensions | bpp | Layout |
 |-------|------------|-----|--------|
 | `ycard.paz/menu_card.tex` | 256x256 | 4 | palette first |
-| `fk_gm_m2d1.paz/button3D.tex` | 256x128 | 8 | palette first |
+| `ycard.paz/menu_card2.tex` | 256x256 | 4 | palette first (16 banks of 16 colours) |
+| `ycard.paz/mes_scan.tex` | 256x256 | 4 | palette first (16 banks of 16 colours) |
+| `ycard.paz/err_connect.tex` | 256x64 | 4 | palette first (16 banks of 16 colours) |
+| `fk_gm_m2d1.paz/button3D.tex` | 256x256 | 4 | palette first (16 banks of 16 colours); 2 frames |
+| `ycard.paz/mes_trade.tex` | 256x128 | 4 | palette first |
 | `fk_gm_m2d1.paz/info_back.tex` | 512x128 | 8 | palette first |
 | `adv_cmn0.paz/adv_font.tex` | 256x256 | 8 | palette last |
+
+`parse()` already returns 4bpp for fmt 5 textures with `flags=3`, `tiles_w=32`,
+`tiles_h=16`, a 512-byte palette and `pixel_size <= 32768`; `height` is derived as
+`pixel_size * 2 / 256`. `parse_4bpp(data, width=...)` is available for explicit control.
+`replace_pixels(data, pixels, image=texture)` writes back using a supplied `TextureImage`.
+
+UI text is rendered with the game's own `fonts.NFTR` (`ds_font.paz`, 12x16 cells, 2bpp,
+proportional ASCII including lowercase + Japanese, 392 glyphs). `tools/nds_translate/font.py`
+exposes `NitroFont` / `load_nitro_font` and `stamp()`. `menu_edit.py` draws mixed-case English
+with NFTR when it fits a region and falls back to a scaled Pillow bitmap font for tight boxes.
 
 The API lives in `tools/nds_translate/tex.py`:
 
@@ -44,23 +58,26 @@ The API lives in `tools/nds_translate/tex.py`:
 
 ## Verified assets and limitations
 
-Decode correctly (visually confirmed): `menu_card.tex` (256x256 4bpp), `menu_card2.tex`,
-`button3D.tex`, `info_back.tex` and `adv_font.tex`.
-
-Pending:
-
-- `mes_scan.tex` (33,320 bytes, header `fmt=5`, `pal_end=552`, `px=32768`): stored pixels do not
-  decode as linear/tiled 4bpp 256x256 nor 8bpp 256x128; needs a separate layout/compression check.
-- `menu_card2.tex`: 256x128 8bpp (two 128x128 halves); the Japanese labels inside are drawn
-  with a tiny ~8px bitmap font that does not match `card_font.tex` cell metrics, so each label
-  still needs localized coordinates plus the matching font before editing.
+- `menu_card2.tex`, `mes_scan.tex`, `button3D.tex` and `err_connect.tex` are 4bpp linear
+  rasters with 16 palette banks of 16 colours. Their header `height` field describes one
+  128-line frame while the pixel block holds the whole image; `parse()` now derives the
+  height from `pixel_size * 2 / 256`.
+- `button3D.tex` (both `fk_gm_m2d1/2.paz` copies) and `err_connect.tex` are fully translated
+  (fixing the earlier 8bpp button3D patch): 4 bottom instruction lines and the two error
+  messages, rendered with mixed-case English using `fonts.NFTR`.
+- `menu_card2.tex`: bottom help line and the "Card not owned" label are translated. The top
+  decorative half and right-column callouts (lines 9-11, 13-15) are still pending; they overlap
+  patterned/dotted backgrounds and need fragment rectangles mapped before editing.
+- `mes_scan.tex`: decoded as 256x256 4bpp (16 rows of 16px, mixed 12px NFTR fragments and
+  8px `card_font` fragments, plus some right-side graphics). Translation pending; the atlas
+  packs partial phrases that the game composes, so it needs fragment-by-fragment rectangles.
 - Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
   geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
   second color block still missing).
 - `card_font.tex`: 4bpp linear 256x128, 4-colour palette stored first at offset 40 even though
   `fmt=6`, pixel data at offset 48. Glyph grid is 32 columns x 8 rows of 8x16 cells with a 2px
-  top offset; row 2 cols 16-25 are `0-9`, row 6 cols 0-25 are `A-Z`. Exposed as `SmallFont` in
-  `tools/nds_translate/font.py`.
+  top offset; row 2 cols 16-25 are `0-9`, row 6 cols 0-25 are `A-Z`. It is a full Japanese
+  kana/kanji atlas (256 cells); exposed as `SmallFont` in `tools/nds_translate/font.py`.
 - `.char` fonts (`key.char`, `vs_font.char`, `tut_font0.char`, `fonts_CHR.char`): 256x256 4bpp
   with 16x16 glyph cells laid out in a 16x16 grid (256 glyphs).
 - `.char` (`fmt=256`): 4bpp, 8x8 tiled raster, palette first. Dimensions: `width = field_0x10 * 8`,
@@ -75,3 +92,4 @@ Pending:
 
 Note: `menu_card.tex` is a **word atlas** (カード, へんしゅう, こうかん, せんたく, けってい, とろく,
 はずす, …) that the game composes on screen. Translating it means redrawing each word cell.
+`menu_card2.tex` and `mes_scan.tex` are also packed UI/text atlases, not single full-screen images.

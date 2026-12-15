@@ -110,6 +110,158 @@ class SmallFont:
         ]
 
 
+NITRO_FONT_MEMBER = "fonts.NFTR"
+
+
+@dataclass(frozen=True)
+class NitroFont:
+    """``fonts.NFTR`` (12x16 cells, 2bpp, proportional ASCII + Japanese)."""
+
+    glyphs: tuple[tuple[tuple[int, ...], ...], ...]
+    advances: tuple[int, ...]
+    mapping: dict[int, int]
+    cell_width: int = 12
+    cell_height: int = 16
+
+    def glyph(self, char: str) -> list[list[int]] | None:
+        index = self.mapping.get(ord(char))
+        if index is None or index >= len(self.glyphs):
+            return None
+        return [list(row) for row in self.glyphs[index]]
+
+    def advance(self, char: str) -> int:
+        index = self.mapping.get(ord(char))
+        if index is None or index >= len(self.advances):
+            return self.cell_width
+        return self.advances[index]
+
+    def text_width(self, text: str) -> int:
+        return sum(self.advance(char) for char in text)
+
+    def stamp(
+        self,
+        pixels: bytearray,
+        texture: TextureImage,
+        text: str,
+        x: int,
+        y: int,
+        color_index: int,
+        *,
+        shadow_index: int | None = None,
+        threshold: int = 1,
+    ) -> int:
+        """Draw ``text`` with the game's own font; returns the advance width."""
+        from .tex import set_index
+
+        pen = x
+        offset = 1 if shadow_index is not None else 0
+        for char in text:
+            glyph = self.glyph(char)
+            advance = self.advance(char)
+            if glyph is not None:
+                for gy in range(self.cell_height):
+                    row = glyph[gy]
+                    for gx in range(self.cell_width):
+                        if row[gx] < threshold:
+                            continue
+                        if shadow_index is not None:
+                            set_index(pixels, texture, pen + gx + offset, y + gy + offset, shadow_index)
+                        set_index(pixels, texture, pen + gx, y + gy, color_index)
+            pen += advance
+        return pen - x
+
+
+def _nftr_chunks(data: bytes) -> tuple[int, int, int]:
+    import struct
+
+    fnif = struct.unpack_from("<H", data, 12)[0]
+    glyphs_offset = struct.unpack_from("<I", data, fnif + 0x10)[0] - 8
+    widths_offset = struct.unpack_from("<I", data, fnif + 0x14)[0] - 8
+    cmap_offset = struct.unpack_from("<I", data, fnif + 0x18)[0] - 8
+    return glyphs_offset, widths_offset, cmap_offset
+
+
+def parse_nitro_font(data: bytes) -> NitroFont:
+    import struct
+
+    glyph_chunk, width_chunk, cmap_chunk = _nftr_chunks(data)
+    content = glyph_chunk + 8
+    cell_w, cell_h, tile_size, _ascent, _max_w, bpp, _rot = struct.unpack_from(
+        "<BBHBBBB", data, content
+    )
+    tile_area = content + 8
+    tile_count = (struct.unpack_from("<I", data, glyph_chunk + 4)[0] - 16) // tile_size
+    glyphs: list[tuple[tuple[int, ...], ...]] = []
+    for index in range(tile_count):
+        raw = data[tile_area + index * tile_size : tile_area + (index + 1) * tile_size]
+        bits = "".join(f"{byte:08b}" for byte in raw)
+        pos = 0
+        rows: list[tuple[int, ...]] = []
+        for _y in range(cell_h):
+            row = []
+            for _x in range(cell_w):
+                row.append(int(bits[pos : pos + bpp], 2))
+                pos += bpp
+            rows.append(tuple(row))
+        glyphs.append(tuple(rows))
+
+    advances = [cell_w] * tile_count
+    position = width_chunk + 8
+    while True:
+        first, last = struct.unpack_from("<HH", data, position)
+        next_width = struct.unpack_from("<I", data, position + 4)[0]
+        entry = position + 8
+        for glyph_index in range(first, last + 1):
+            if glyph_index < tile_count:
+                advances[glyph_index] = data[entry + (glyph_index - first) * 3 + 2]
+        if not next_width:
+            break
+        position = next_width
+
+    mapping: dict[int, int] = {}
+    position = cmap_chunk + 8
+    while True:
+        first_cp, last_cp, map_type, _pad = struct.unpack_from("<HHHH", data, position)
+        next_map = struct.unpack_from("<I", data, position + 8)[0]
+        if map_type == 0:
+            start = struct.unpack_from("<H", data, position + 12)[0]
+            for cp in range(first_cp, last_cp + 1):
+                mapping[cp] = start + cp - first_cp
+        elif map_type == 1:
+            for entry in range(last_cp - first_cp + 1):
+                glyph_index = struct.unpack_from("<H", data, position + 12 + entry * 2)[0]
+                if glyph_index != 0xFFFF:
+                    mapping[first_cp + entry] = glyph_index
+        elif map_type == 2:
+            count = struct.unpack_from("<H", data, position + 12)[0]
+            for entry in range(count):
+                cp, glyph_index = struct.unpack_from(
+                    "<HH", data, position + 14 + entry * 4
+                )
+                mapping[cp] = glyph_index
+        if not next_map:
+            break
+        position = next_map
+    return NitroFont(
+        glyphs=tuple(glyphs),
+        advances=tuple(advances),
+        mapping=mapping,
+        cell_width=cell_w,
+        cell_height=cell_h,
+    )
+
+
+def load_nitro_font(rom: Rom) -> NitroFont:
+    raw = None
+    for _rom_file, add_data, members in iter_paz_archives(rom):
+        if NITRO_FONT_MEMBER in members:
+            raw = read_member(add_data, NITRO_FONT_MEMBER)
+            break
+    if raw is None:
+        raise ValueError("fonts.NFTR not found")
+    return parse_nitro_font(raw)
+
+
 def load_small_font(rom: Rom) -> SmallFont:
     from .tex import _palette
 
