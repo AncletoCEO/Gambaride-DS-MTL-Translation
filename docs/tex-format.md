@@ -51,6 +51,9 @@ Pending:
 
 - `mes_scan.tex` (33,320 bytes, header `fmt=5`, `pal_end=552`, `px=32768`): stored pixels do not
   decode as linear/tiled 4bpp 256x256 nor 8bpp 256x128; needs a separate layout/compression check.
+- `menu_card2.tex`: 256x128 8bpp (two 128x128 halves); the Japanese labels inside are drawn
+  with a tiny ~8px bitmap font that does not match `card_font.tex` cell metrics, so each label
+  still needs localized coordinates plus the matching font before editing.
 - Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
   geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
   second color block still missing).
