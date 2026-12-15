@@ -92,7 +92,9 @@ The API lives in `tools/nds_translate/tex.py`:
   now gets an English title panel (`KAMEN RIDER BATTLE / GANBARIDE / CARD BATTLE WAR / VER. N`)
   via `edit_ver_title_char`, quantized to the card's 256-color palette.
 - `spotname01.tex` (`adv_cmn0.paz`, 4bpp 256x256): packed atlas with stat labels, icons,
-  `LEVEL UP`, place names and menu words; needs per-fragment rectangle mapping.
+  `LEVEL UP`, place-name words and a 12x12 kana glyph grid used by `.spr3d` records to compose
+  names. Isolated text rects are translated in `edit_spotname01`; overlapping composite fragments
+  and the glyph grid still need composition analysis.
 - `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): map/background with Japanese area-name lists;
   needs per-fragment mapping. `name_font_3d.tex` (`adv_cmn0.paz`) is a Japanese 3D name glyph
   atlas, not plain editable text.

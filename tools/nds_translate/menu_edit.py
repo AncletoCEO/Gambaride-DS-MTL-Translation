@@ -211,6 +211,30 @@ MMENU_UNDER0_RECTS: list[tuple[int, int, int, int, str]] = [
 ]
 
 
+# Isolated text rects from spotname01.spr3d (no overlap with other sprites).
+SPOTNAME01_RECTS: list[tuple[int, int, int, int, str]] = [
+    (212, 24, 44, 12, "STAMINA"),
+    (212, 36, 44, 12, "ATTACK"),
+    (212, 48, 44, 12, "DEFENSE"),
+    (212, 60, 44, 12, "FINISHER"),
+    (204, 72, 40, 8, "ACCEL"),
+    (172, 80, 36, 12, "JUNGLE"),
+    (208, 80, 48, 12, "CANAL"),
+    (120, 92, 36, 12, "PARK"),
+    (156, 92, 44, 12, "MIGHTY"),
+    (200, 92, 20, 12, "STN"),
+    (220, 92, 24, 12, "ALLEY"),
+    (60, 104, 68, 12, "SHOPPING"),
+    (128, 104, 28, 12, "GAME"),
+    (156, 104, 32, 12, "CENTER"),
+    (220, 104, 28, 12, "TV"),
+    (56, 116, 52, 12, "SHOPPING"),
+    (108, 116, 32, 12, "CORNER"),
+    (216, 116, 36, 12, "PENGUIN"),
+    (156, 176, 64, 12, "BIG AREA"),
+]
+
+
 # (x, y, width, height, bg, color, (text, tx, ty, max_width, max_height, prefer_pil))
 CF_SCANUP01_LINES: list[
     tuple[int, int, int, int, int, int, tuple[str, int, int, int, int, bool]]
@@ -422,6 +446,26 @@ def edit_mmenu_under0(data: bytes, font) -> bytes:
     return _edit_4bpp_texture(data, 256, draw)
 
 
+def edit_spotname01(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        for u, v, width, height, text in SPOTNAME01_RECTS:
+            fill_rect(pixels, texture, u, v, width, height, 0)
+            _stamp_fitted(
+                pixels,
+                texture,
+                font,
+                text,
+                u,
+                v,
+                width,
+                15,
+                max_height=height,
+                prefer_pil=True,
+            )
+
+    return _edit_4bpp_texture(data, 256, draw)
+
+
 def edit_ver_title_char(data: bytes, version: int) -> bytes:
     from PIL import Image, ImageDraw, ImageFont
 
@@ -551,6 +595,8 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("mes_scan.tex", edit_mes_scan, nitro))
         if "mmenu_under0.tex" in members:
             targets.append(("mmenu_under0.tex", edit_mmenu_under0, nitro))
+        if "spotname01.tex" in members:
+            targets.append(("spotname01.tex", edit_spotname01, nitro))
         for member, editor, editor_font in targets:
             original = read_member(add_data, member)
             edited = editor(original, editor_font)

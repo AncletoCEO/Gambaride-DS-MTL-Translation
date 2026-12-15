@@ -79,11 +79,12 @@
 - [x] `CF_text.tex`: verificada con el decode 8bpp correcto; ya está en inglés
       (`C:COMPLETE COMPLETE`), no requiere edición.
 - [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.
-- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas empaquetado con etiquetas de stats
-      (`タイリョク`/`コウゲキ`/`ボウギョ`/`ヒッサツ`), iconos, `LEVEL UP`, nombres de lugares y
-      **un grid de glifos kana 12x12** (fuente para nombres compuestos). `spotname01.spr3d` da 185
-      rects; antes de traducir hay que separar palabras estáticas del grid de glifos y ver cómo
-      el juego compone los nombres con quads.
+- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): traducidos 19 rects aislados de texto
+      (`STAMINA`/`ATTACK`/`DEFENSE`/`FINISHER`, `ACCEL`, `JUNGLE`, `CANAL`, `PARK`, `MIGHTY`,
+      `STN`, `ALLEY`, `SHOPPING`, `GAME`, `CENTER`, `TV`, `CORNER`, `PENGUIN`, `BIG AREA`) con
+      `edit_spotname01`. Pendientes: rects solapados (piezas de palabras compuestas) y el grid de
+      glifos kana 12x12 que los registros `.spr3d` combinan para nombres dinámicos; requiere
+      mapear la composición antes de editar.
 - [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): mapa/fondo con listas de nombres de zonas en
       japonés; `story_map0.spr3d` da 123 rects; mismo caso de atlas con fragmentos/glifos, revisar
       composición antes de editar.
