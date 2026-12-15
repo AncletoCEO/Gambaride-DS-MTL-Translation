@@ -292,29 +292,39 @@ MMENU_UNDER0_RECTS: list[tuple[int, int, int, int, str]] = [
 ]
 
 
-# Isolated text rects from spotname01.spr3d (no overlap with other sprites).
+# Text rects from spotname01.spr3d; overlapping quads are resolved in the spr3d.
 SPOTNAME01_RECTS: list[tuple[int, int, int, int, str]] = [
     (212, 24, 44, 12, "STAMINA"),
     (212, 36, 44, 12, "ATTACK"),
     (212, 48, 44, 12, "DEFENSE"),
     (212, 60, 44, 12, "FINISHER"),
-    (144, 36, 36, 12, "ATTACK"),
-    (204, 72, 40, 8, "ACCEL"),
+    (144, 36, 36, 12, "ACTION"),
+    (204, 72, 40, 8, "ACCEL FORM"),
+    (120, 80, 52, 12, "SUBSTATION"),
     (172, 80, 36, 12, "JUNGLE"),
-    (208, 80, 48, 12, "CANAL"),
+    (208, 80, 48, 12, "FLOODWAY"),
     (120, 92, 36, 12, "PARK"),
     (156, 92, 44, 12, "MIGHTY"),
     (200, 92, 20, 12, "STN"),
     (220, 92, 24, 12, "ALLEY"),
+    (0, 104, 35, 12, "TOURNEY"),
     (60, 104, 68, 12, "SHOPPING"),
     (128, 104, 28, 12, "GAME"),
     (156, 104, 32, 12, "CENTER"),
     (220, 104, 28, 12, "TV"),
+    (0, 116, 56, 12, "DELUSION"),
     (56, 116, 52, 12, "SHOPPING"),
     (108, 116, 32, 12, "CORNER"),
+    (180, 116, 36, 12, "OFFICE"),
     (216, 116, 36, 12, "PENGUIN"),
-    (156, 176, 64, 12, "BIG AREA"),
     (216, 164, 40, 12, "POWER"),
+    (220, 176, 24, 12, "STN"),
+    (156, 176, 64, 12, "BIG AREA"),
+    (140, 192, 36, 12, "ATTACK"),
+]
+
+SPOTNAME01_CLEAR_RECTS: list[tuple[int, int, int, int]] = [
+    (36, 104, 24, 12),
 ]
 
 
@@ -467,6 +477,67 @@ def _stamp_fitted(
     return width
 
 
+def _render_text_strip(
+    text: str,
+    width: int,
+    max_width: int,
+    height: int,
+    *,
+    size: int | None = None,
+) -> list[list[int]]:
+    from PIL import Image, ImageDraw, ImageFont
+
+    if size is None:
+        chosen = None
+        for candidate in range(height + 2, 5, -1):
+            pil_font = ImageFont.load_default(size=candidate)
+            bbox = pil_font.getbbox(text)
+            if bbox[2] - bbox[0] <= max_width and bbox[3] - bbox[1] <= height:
+                chosen = candidate
+                break
+        size = chosen if chosen is not None else 6
+    pil_font = ImageFont.load_default(size=size)
+    bbox = pil_font.getbbox(text)
+    text_width = max(1, bbox[2] - bbox[0])
+    text_height = max(1, bbox[3] - bbox[1])
+    canvas = Image.new("L", (text_width + 2, text_height + 2), 0)
+    ImageDraw.Draw(canvas).text((1 - bbox[0], 1 - bbox[1]), text, font=pil_font, fill=255)
+    strip = [[0] * width for _ in range(height)]
+    offset_y = max(0, (height - text_height) // 2) - 1
+    for py in range(canvas.height):
+        for px in range(canvas.width):
+            if canvas.getpixel((px, py)) < 96:
+                continue
+            tx = px - 1
+            ty = offset_y + py
+            if 0 <= tx < width and 0 <= ty < height:
+                strip[ty][tx] = 15
+    return strip
+
+
+def _blit_strip(
+    pixels: bytearray,
+    texture,
+    strip: list[list[int]],
+    dst_x: int,
+    dst_y: int,
+    src_x: int,
+    src_y: int,
+    width: int,
+    height: int,
+) -> None:
+    strip_height = len(strip)
+    strip_width = len(strip[0]) if strip_height else 0
+    for yy in range(height):
+        sy = src_y + yy
+        if not 0 <= sy < strip_height:
+            continue
+        for xx in range(width):
+            sx = src_x + xx
+            if 0 <= sx < strip_width and strip[sy][sx]:
+                set_index(pixels, texture, dst_x + xx, dst_y + yy, strip[sy][sx])
+
+
 def _edit_4bpp_texture(data: bytes, width: int, draw) -> bytes:
     texture = parse_4bpp(data, width=width)
     pixels = bytearray(texture.pixels)
@@ -599,8 +670,89 @@ def edit_spotname01(data: bytes, font) -> bytes:
                 max_height=height,
                 prefer_pil=True,
             )
+        for u, v, width, height in SPOTNAME01_CLEAR_RECTS:
+            fill_rect(pixels, texture, u, v, width, height, 0)
+
+        for u, v, width, height, text in (
+            (32, 217, 35, 9, "SCHOOL"),
+            (32, 236, 43, 9, "TOY"),
+        ):
+            fill_rect(pixels, texture, u, v, width, height, 0)
+            _stamp_fitted(
+                pixels,
+                texture,
+                font,
+                text,
+                u,
+                v,
+                width,
+                15,
+                max_height=height,
+                prefer_pil=True,
+            )
+
+        def paste_rect(u, v, width, height, strip, src_x=0, src_y=0):
+            fill_rect(pixels, texture, u, v, width, height, 0)
+            _blit_strip(pixels, texture, strip, u, v, src_x, src_y, width, height)
+
+        # rec28: グラウンド -> GROUND, split across three atlas pieces.
+        ground = _render_text_strip("GROUND", 44, 44, 9)
+        paste_rect(32, 208, 20, 9, ground, 0, 0)
+        paste_rect(52, 208, 16, 9, ground, 28, 0)
+        paste_rect(68, 217, 10, 9, ground, 19, 0)
+
+        # rec32: ショップ -> SHOP, split across two pieces (second piece is 1px lower).
+        shop = _render_text_strip("SHOP", 30, 30, 9)
+        paste_rect(192, 48, 20, 9, shop, 0, 0)
+        paste_rect(192, 57, 10, 8, shop, 20, 1)
+
+        # rec33: アミューズメント + パーク -> AMUSEMENT PARK; the PARK suffix is
+        # shared with rec30 (マリンパーク -> SEA PARK).
+        amusement = _render_text_strip("AMUSEMENT", 56, 55, 10, size=8)
+        park = _render_text_strip(" PARK", 24, 24, 10, size=8)
+        sea = _render_text_strip("SEA", 24, 24, 10, size=8)
+        paste_rect(32, 245, 48, 10, amusement, 0, 0)
+        fill_rect(pixels, texture, 68, 208, 12, 9, 0)
+        _blit_strip(pixels, texture, amusement, 68, 208, 47, 1, 8, 9)
+        paste_rect(56, 226, 24, 10, park, 0, 0)
+        paste_rect(32, 226, 24, 10, sea, 0, 0)
 
     return _edit_4bpp_texture(data, 256, draw)
+
+
+def edit_spotname01_spr3d(data: bytes) -> bytes:
+    import struct
+
+    buffer = bytearray(data)
+    count = struct.unpack_from("<I", buffer, 12)[0]
+    table_offset = struct.unpack_from("<I", buffer, 16)[0]
+    offsets = struct.unpack_from(f"<{count}I", buffer, table_offset)
+    for record_index, record in enumerate(offsets):
+        quad_count, quad_offset = struct.unpack_from("<II", buffer, record)
+        for index in range(quad_count):
+            start = quad_offset + index * 20
+            flags_a, flags_b, x, y, w, h, u, v, tw, th = struct.unpack_from(
+                "<HHhhhhHHHH", buffer, start
+            )
+            rect = (u, v, abs(w), abs(h))
+            if record_index == 26 and rect == (156, 80, 16, 12):
+                # 発電所: reuse the translated STN rect instead of the suffix that
+                # overlaps the full 変電所 word.
+                struct.pack_into("<hh", buffer, start + 4, -78, y)
+                struct.pack_into("<hh", buffer, start + 8, 20, 12)
+                struct.pack_into("<HHHH", buffer, start + 12, 200, 92, 20, 12)
+            elif record_index == 24 and rect == (180, 116, 20, 12):
+                # 大会事務局: use the full 36px OFFICE rect.
+                struct.pack_into("<hh", buffer, start + 4, -83, y)
+                struct.pack_into("<hh", buffer, start + 8, 36, 12)
+                struct.pack_into("<HHHH", buffer, start + 12, 180, 116, 36, 12)
+            elif record_index == 24 and rect == (36, 104, 24, 12):
+                # Clear suffix quad moved after OFFICE so it no longer overlaps it.
+                struct.pack_into("<hh", buffer, start + 4, -47, y)
+            elif record_index == 23 and rect == (200, 92, 20, 12):
+                # Add a small gap between MIGHTY and STN.
+                struct.pack_into("<h", buffer, start + 4, -74)
+    return bytes(buffer)
 
 
 def edit_story_map0(data: bytes, font) -> bytes:
@@ -1076,6 +1228,17 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("mmenu_under0.tex", edit_mmenu_under0, nitro))
         if "spotname01.tex" in members:
             targets.append(("spotname01.tex", edit_spotname01, nitro))
+            if "spotname01.spr3d" in members:
+                original_spr = read_member(add_data, "spotname01.spr3d")
+                edited_spr = edit_spotname01_spr3d(original_spr)
+                patches.append(
+                    {
+                        "paz": rom_file.name,
+                        "file_id": rom_file.id,
+                        "member": "spotname01.spr3d",
+                        "bytes": [[i, v] for i, v in enumerate(edited_spr) if v != original_spr[i]],
+                    }
+                )
         if "story_map0.tex" in members:
             original = read_member(add_data, "story_map0.tex")
             edited = edit_story_map0(original, nitro)

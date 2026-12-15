@@ -95,12 +95,16 @@ The API lives in `tools/nds_translate/tex.py`:
   `ver_title.scr` displays `ver1..9_title.char` (8bpp tiled 256x192 full-screen cards); each card
   now gets an English title panel (`KAMEN RIDER BATTLE / GANBARIDE / CARD BATTLE WAR / VER. N`)
   via `edit_ver_title_char`, quantized to the card's 256-color palette.
-- `spotname01.tex` (`adv_cmn0.paz`, 4bpp 256x256): packed atlas with stat labels, icons,
-  `LEVEL UP`, place-name words and a 12x12 kana glyph grid used by `.spr3d` records to compose
-  names. Isolated text rects are translated in `edit_spotname01`; overlapping composite fragments
-  and the glyph grid still need composition analysis. Repacking overlapping sub-rects into free
-  atlas space is not currently possible: the ~14% outside `.spr3d` rects still contains
-  unreferenced graphics/text and has no blank 20x12 rectangle.
+- `spotname01.tex` (`adv_cmn0/1.paz`, 4bpp 256x256): packed atlas with stat labels, icons,
+  `LEVEL UP`, place-name words, small venue labels (`GROUND`, `SCHOOL`, `SEA PARK`, `TOY`, `SHOP`,
+  `AMUSEMENT PARK`) and a 12x12 kana glyph grid used by `.spr3d` records to compose names.
+  `edit_spotname01` repaints all text rects, and `edit_spotname01_spr3d` resolves the overlapping
+  composites: r26 reuses the existing `STN` rect (`POWER STN`), r15/r24 share the full 36px `OFFICE`
+  rect with the blank r24 suffix moved after it, and r23 opens a 2px gap for `MIGHTY STN`.
+  Multi-piece labels (`GROUND`, `SHOP`, `AMUSEMENT PARK`) are rendered as screen-coordinate strips
+  and blitted into their texture pieces. The kana grid stays as the name-composition font; two
+  8px decorative sign lines at y=96 (r106/r109) remain to be decoded. Repacking into the ~14%
+  outside `.spr3d` rects is avoided because those zones contain unreferenced glyphs/digits.
 - `story_map0.tex` (`ads_00..05.paz`, 4bpp 256x256): fully translated in `edit_story_map0`:
   all seven map text rows, direction labels, area names and the small white-box labels. The
   overlapping sprite rect `(76,140,15,12)` ('ショ' suffix of r047 `ジムショ`) is patched by

@@ -97,16 +97,17 @@
 - [x] `CF_text.tex`: verificada con el decode 8bpp correcto; ya está en inglés
       (`C:COMPLETE COMPLETE`), no requiere edición.
 - [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.
-- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): traducidos 21 rects aislados de texto
-      (`STAMINA`/`ATTACK`/`DEFENSE`/`FINISHER`, `ACCEL`, `JUNGLE`, `CANAL`, `PARK`, `MIGHTY`,
-      `STN`, `ALLEY`, `SHOPPING`, `GAME`, `CENTER`, `TV`, `CORNER`, `PENGUIN`, `POWER`, `BIG AREA`)
-      con `edit_spotname01`. **Bloqueo**: los rects solapados comparten píxeles con prefijos
-      recortados (p. ej. `ジムショ` r056 contiene `ジム` r057; `ヘンデンショ` r032 contiene r033; el
-      grid de kana r059/r060 se recorta por glifos individuales). No se pueden traducir de forma
-      independiente sin reempaquetar el atlas; el repack en espacio libre no es viable porque las
-      zonas fuera de rects (14.4%) contienen gráficos/texto no referenciados (p. ej. dígitos) y no
-      hay ningún hueco 20x12 realmente vacío. Pendiente: repack con ampliación/limpieza del atlas
-      o dejar como fuente/arte.
+- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0/1.paz`): traducidos los rótulos de stats,
+      palabras de lugar y etiquetas de recinto (`STAMINA`, `ATTACK`, `DEFENSE`, `FINISHER`, `ACTION`,
+      `ACCEL FORM`, `SUBSTATION`, `JUNGLE`, `FLOODWAY`, `PARK`, `MIGHTY`, `STN`, `ALLEY`, `TOURNEY`,
+      `SHOPPING`, `GAME`, `CENTER`, `TV`, `DELUSION`, `CORNER`, `OFFICE`, `PENGUIN`, `POWER`, `BIG AREA`,
+      `ATTACK`), más las etiquetas inferiores `GROUND`, `SCHOOL`, `SEA PARK`, `TOY`, `SHOP` y
+      `AMUSEMENT PARK`. Los solapamientos se resolvieron sin repack: `edit_spotname01_spr3d` reutiliza
+      `STN` para `POWER STN` (r26), usa el `OFFICE` completo de 36px en r15/r24, separa `MIGHTY STN`
+      (r23) y desplaza el sufijo vacío de r24; los fragmentos `GROUND`/`SHOP`/`AMUSEMENT PARK` se
+      reparten por coordenadas de pantalla en las piezas del atlas. Se conserva el grid de kana
+      12x12 (fuente para nombres) y quedan pendientes 2 rótulos decorativos de 8px en y=96
+      (`r106`/`r109`, ilegibles sin ampliación).
 - [x] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): traducidas todas las filas de texto (palabras
       de lugar, direcciones `UP/LOW/RGT/LEFT`, `FLOODWAY`, `SCHOOL`, `INN`, `JUNK`, `CENTER`,
       `LAB`, `POWER SUB`, `ITEM STORE`, etiquetas rosas de área `SAIKYO CITY`, `OFFICE AREA`,
