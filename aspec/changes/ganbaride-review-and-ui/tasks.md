@@ -107,10 +107,12 @@
       Viewer y se tradujo editando la textura completa `photo_UP.char` (4bpp tiled 256x256) con
       `edit_photo_up_char`: `MODEL VIEWER`, `SWITCH MOTION`, `ROTATE`, `BACK`, `VIEW RIDER`,
       `ZOOM IN`, `ZOOM OUT`, `SELECT UP/DOWN`, `MENU MODE CONTROLS VIEWER`.
-- [ ] `ver_title.scr` + `ver1..9_title.char`: pantallas de título de versión con logos que incluyen
-      arte japonés (`仮面ライダーバトル ガンバライド`); requieren redibujar/reemplazar el logo.
+- [x] `ver_title.scr` + `ver1..9_title.char`: traducidas las 9 portadas de versión; el logo
+      japonés se sustituye por un panel en inglés (`KAMEN RIDER BATTLE / GANBARIDE / CARD BATTLE
+      WAR / VER. N`) con `edit_ver_title_char`, cuantizado a la paleta 8bpp de cada `.char`.
+      Verificado visualmente en las 9 tarjetas.
 - [ ] Traducir las texturas `.tex` restantes (`spotname01`,
-      `story_map0`, `name_font_3d`, `ver_title`; `fk_tuto*` `tut_U*.tex` ya verificados como arte).
+      `story_map0`, `name_font_3d`; `fk_tuto*` `tut_U*.tex` ya verificados como arte).
 - [ ] Pasada visual por pantalla en emulador con capturas (melonDS no instalado).
 
 ## Fase 3 — QA y cierre

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .font import load_font, load_nitro_font, stamp_text
@@ -421,6 +422,89 @@ def edit_mmenu_under0(data: bytes, font) -> bytes:
     return _edit_4bpp_texture(data, 256, draw)
 
 
+def edit_ver_title_char(data: bytes, version: int) -> bytes:
+    from PIL import Image, ImageDraw, ImageFont
+
+    texture = parse(data)
+    width, height = texture.width, texture.height
+    original = Image.new("RGB", (width, height))
+    source = original.load()
+    for y in range(height):
+        for x in range(width):
+            source[x, y] = texture.palette[texture.index_at(x, y)]
+    image = original.copy()
+    draw = ImageDraw.Draw(image)
+    x0, y0, x1, y1 = 34, 42, 242, 164
+    draw.rounded_rectangle((x0, y0, x1, y1), radius=9, fill=(10, 16, 28), outline=(255, 200, 40), width=3)
+    draw.rounded_rectangle(
+        (x0 + 4, y0 + 4, x1 - 4, y1 - 4), radius=6, outline=(255, 232, 140), width=1
+    )
+
+    def fitted(text: str, max_width: int, max_height: int, start: int):
+        for size in range(start, 6, -1):
+            face = ImageFont.load_default(size=size)
+            left, top, right, bottom = face.getbbox(text)
+            if right - left <= max_width and bottom - top <= max_height:
+                return face, (left, top, right, bottom)
+        face = ImageFont.load_default(size=6)
+        return face, face.getbbox(text)
+
+    def centered(text: str, center_y: int, max_width: int, max_height: int, start: int, fill, stroke=None):
+        face, box = fitted(text, max_width, max_height, start)
+        tw = box[2] - box[0]
+        th = box[3] - box[1]
+        tx = (width - tw) // 2 - box[0]
+        ty = center_y - th // 2 - box[1]
+        if stroke is None:
+            draw.text((tx, ty), text, font=face, fill=fill)
+        else:
+            stroke_fill, stroke_width = stroke
+            draw.text(
+                (tx, ty),
+                text,
+                font=face,
+                fill=fill,
+                stroke_width=stroke_width,
+                stroke_fill=stroke_fill,
+            )
+
+    centered("KAMEN RIDER BATTLE", 58, 186, 16, 20, (255, 214, 64))
+    centered("GANBARIDE", 98, 190, 46, 48, (255, 255, 255), ((214, 48, 20), 2))
+    centered("CARD BATTLE WAR", 138, 170, 12, 16, (255, 255, 255))
+    centered(f"VER. {version}", 152, 90, 10, 14, (255, 214, 64))
+
+    palette = texture.palette
+    cache: dict[tuple[int, int, int], int] = {}
+
+    def nearest(rgb: tuple[int, int, int]) -> int:
+        cached = cache.get(rgb)
+        if cached is not None:
+            return cached
+        best_index = 0
+        best_distance = None
+        for index, color in enumerate(palette):
+            distance = (
+                (rgb[0] - color[0]) ** 2
+                + (rgb[1] - color[1]) ** 2
+                + (rgb[2] - color[2]) ** 2
+            )
+            if best_distance is None or distance < best_distance:
+                best_distance = distance
+                best_index = index
+        cache[rgb] = best_index
+        return best_index
+
+    pixels = bytearray(texture.pixels)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            old = original.getpixel((x, y))
+            new = image.getpixel((x, y))
+            if new != old:
+                position = y * width + x
+                pixels[position] = nearest(new)
+    return replace_pixels(data, bytes(pixels), image=texture)
+
+
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
@@ -481,9 +565,17 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             )
         for member in sorted(members):
             if member not in TUTORIAL_SCREENS:
+                match = re.fullmatch(r"ver([1-9])_title\.char", member)
+            else:
+                match = None
+            if member in TUTORIAL_SCREENS:
+                original = read_member(add_data, member)
+                edited = edit_tutorial_scr(original, member)
+            elif match is not None:
+                original = read_member(add_data, member)
+                edited = edit_ver_title_char(original, int(match.group(1)))
+            else:
                 continue
-            original = read_member(add_data, member)
-            edited = edit_tutorial_scr(original, member)
             diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
             patches.append(
                 {

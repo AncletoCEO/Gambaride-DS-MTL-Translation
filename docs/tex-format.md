@@ -87,9 +87,10 @@ The API lives in `tools/nds_translate/tex.py`:
   Japanese label boxes and redraws them with `fonts.NFTR` (`MODEL VIEWER`, `SWITCH MOTION`,
   `ROTATE`, `BACK`, `VIEW RIDER`, `ZOOM IN/OUT`, `SELECT UP/DOWN`, `MENU MODE CONTROLS VIEWER`).
 - Other `.scr` without a matching `.char`: `story_scr*` are plain dialogue-box backgrounds,
-  `blank.scr` is empty, `logo_scr.scr` renders Bandai/Natsume logos already in English, and
-  `ver_title.scr` (`ver1..9_title.char`) shows version title logos with baked Japanese artwork
-  (still pending).
+  `blank.scr` is empty and `logo_scr.scr` renders Bandai/Natsume logos already in English.
+  `ver_title.scr` displays `ver1..9_title.char` (8bpp tiled 256x192 full-screen cards); each card
+  now gets an English title panel (`KAMEN RIDER BATTLE / GANBARIDE / CARD BATTLE WAR / VER. N`)
+  via `edit_ver_title_char`, quantized to the card's 256-color palette.
 - `spotname01.tex` (`adv_cmn0.paz`, 4bpp 256x256): packed atlas with stat labels, icons,
   `LEVEL UP`, place names and menu words; needs per-fragment rectangle mapping.
 - `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): map/background with Japanese area-name lists;
