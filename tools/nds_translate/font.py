@@ -80,6 +80,83 @@ def load_font(rom: Rom) -> GameFont:
     return GameFont(chars=_decode_table(table_data), atlas=parse_texture(atlas_data))
 
 
+SMALL_FONT_MEMBER = "card_font.tex"
+SMALL_GLYPH = 8
+SMALL_HEIGHT = 16
+SMALL_COLUMNS = 32
+SMALL_DIGIT_INDEX = 2 * SMALL_COLUMNS + 16
+SMALL_UPPER_INDEX = 6 * SMALL_COLUMNS
+SMALL_TOP_OFFSET = 2
+
+
+@dataclass(frozen=True)
+class SmallFont:
+    atlas: TextureImage
+
+    def glyph(self, char: str) -> list[list[int]] | None:
+        if "0" <= char <= "9":
+            index = SMALL_DIGIT_INDEX + ord(char) - ord("0")
+        elif "A" <= char <= "Z":
+            index = SMALL_UPPER_INDEX + ord(char) - ord("A")
+        elif char == " ":
+            return [[0] * SMALL_GLYPH for _ in range(SMALL_HEIGHT)]
+        else:
+            return None
+        left = (index % SMALL_COLUMNS) * SMALL_GLYPH
+        top = SMALL_TOP_OFFSET + (index // SMALL_COLUMNS) * SMALL_HEIGHT
+        return [
+            [self.atlas.index_at(left + x, top + y) & 3 for x in range(SMALL_GLYPH)]
+            for y in range(SMALL_HEIGHT)
+        ]
+
+
+def load_small_font(rom: Rom) -> SmallFont:
+    from .tex import _palette
+
+    raw = None
+    for _rom_file, add_data, members in iter_paz_archives(rom):
+        if SMALL_FONT_MEMBER in members:
+            raw = read_member(add_data, SMALL_FONT_MEMBER)
+            break
+    if raw is None:
+        raise ValueError("card_font.tex not found")
+    palette_size = 8
+    pixels = raw[40 + palette_size : 40 + palette_size + 256 * 128 // 2]
+    atlas = TextureImage(
+        width=256,
+        height=128,
+        bpp=4,
+        palette=_palette(raw, 40, palette_size),
+        pixels=pixels,
+        pixel_offset=40 + palette_size,
+        palette_offset=40,
+        palette_size=palette_size,
+        palette_last=False,
+    )
+    return SmallFont(atlas=atlas)
+
+
+def stamp_small_text(
+    pixels: bytearray,
+    texture: TextureImage,
+    font: SmallFont,
+    text: str,
+    x: int,
+    y: int,
+    color_index: int,
+) -> None:
+    from .tex import set_index
+
+    for position, char in enumerate(text.upper()):
+        glyph = font.glyph(char)
+        if glyph is None:
+            continue
+        for gy in range(SMALL_HEIGHT):
+            for gx in range(SMALL_GLYPH):
+                if glyph[gy][gx]:
+                    set_index(pixels, texture, x + position * SMALL_GLYPH + gx, y + gy, color_index)
+
+
 def render_text(font: GameFont, text: str) -> tuple[int, int, list[list[int]]]:
     """Render text to an index bitmap (0 = transparent, 1 = glyph)."""
     width = GLYPH_WIDTH * len(text)
