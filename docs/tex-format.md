@@ -115,6 +115,12 @@ The API lives in `tools/nds_translate/tex.py`:
   `(u, v, abs(w), abs(h))`, while `(x, y)` is the display offset. `tools/nds_translate/spr3d.py`
   exposes `parse_spr3d()` / `unique_rects()`; this gives exact fragment rectangles for
   `mes_scan.tex`, `mmenu_under0.tex`, `spotname01.tex`, `story_map0.tex`, `CF_scanUP01.tex`, etc.
+- `menu_card.tex` (4bpp 256x256, `ycard.paz`) is fully translated: large labels and per-record
+  headers (`CARD EDIT`, `CARD SELECT`, `CARD TRADE`, `CARD SEND`) use the 8x16 game font; the
+  header suffix rects (240,0)/(240,16)/(240,32)/(240,48) are a 16+16+16+8 px sliced word
+  rasterised as one 56px strip. The 12px small status labels are redrawn with `fonts.NFTR` using
+  the rect's sampled text colour. The unreferenced Japanese strip at (165,172,61x12) is cleared;
+  the bottom-left glyph rows (y216–250) are a font/icon strip, not labels, and stay untouched.
 - Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
   geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
   second color block still missing).

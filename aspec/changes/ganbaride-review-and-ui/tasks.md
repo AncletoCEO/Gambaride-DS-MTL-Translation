@@ -41,8 +41,15 @@
 - [x] Primera pasada del atlas de palabras (`menu_card.tex`): CARD, EDIT, TRADE SELECT, BINDER,
       FAVES, OTHER, SET1 CARDS, SET 2 3 4 5 6, ALL CARDS, TOY CARDS (10 etiquetas, 5.635 bytes
       parcheados; patch en `data/ganbaride/texture-patches.json`).
-- [ ] Traducir las etiquetas restantes de `menu_card.tex` (ジャンボカード, しんちゃく, おくる,
-      こうかん, はずす, けってい, とろく, カードビュワー y filas de fuente chica).
+- [x] `menu_card.tex` completado: traducidas todas las etiquetas grandes restantes
+      (`HERO CARD`, `(SPECIAL)`, `JUMBO CARD`, `NEW`, `SEND`, `TRADE`, `DEL`, `OK`, `REG`) y las
+      cabeceras por record `CARD EDIT` / `CARD SELECT` / `CARD TRADE` / `CARD SEND` (r55/r78 y la
+      cabecera troceada r100–r103 en una tira de 56px). Traducidos también los 15 rótulos pequeños
+      de 12px con `fonts.NFTR` (`NO.`, `ATK`, `DEF`, `HP`, `FIN`, `ELM`, `SPEC`, `RID`, `CRIT`,
+      `SWAP`, `DEL`, `ALL`, `RAR.`, `MDL`, `REG`) conservando el color de cada rect. Se limpió el
+      rótulo japonés no referenciado por `.spr3d` en (165,172,61x12); las tiras de glifos/kana
+      inferiores (y216–250) son un atlas de fuente/iconos y se dejan intactas, igual que los logos
+      `KAMENRIDE`/`COMPLETE`.
 - [x] Traducir `button3D.tex` (ambas copias en `fk_gm_m2d1/2.paz`) en 4bpp 256x256: 4 líneas de
       instrucciones (`Play Match / Buy a Card / Purchase`, `Hard / Normal / Easy / Game`,
       `Difficulty / Set opponent strength!`, `Choose difficulty`). Corrige el parche 8bpp previo.

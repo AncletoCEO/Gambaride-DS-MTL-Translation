@@ -16,25 +16,57 @@ from .tutorial_edit import edit_tutorial_scr
 
 # (x, y, width, height, English text) on ycard.paz/menu_card.tex
 MENU_CARD_LABELS: list[tuple[int, int, int, int, str]] = [
-    (8, 1, 43, 15, "CARD"),
-    (56, 1, 71, 15, "EDIT"),
-    (128, 1, 128, 15, "TRADE SELECT"),
-    (0, 48, 67, 15, "BINDER"),
-    (152, 48, 67, 15, "FAVES"),
-    (0, 65, 72, 14, "OTHER"),
-    (160, 64, 96, 15, "SET 7 8 9"),
-    (0, 80, 93, 15, "SET1 CARDS"),
-    (96, 80, 160, 15, "SET 2 3 4 5 6"),
-    (1, 96, 90, 15, "ALL CARDS"),
-    (137, 97, 105, 14, "TOY CARDS"),
-    (0, 107, 100, 15, "JUMBO"),
-    (130, 110, 60, 14, "NEW"),
-    (200, 107, 50, 15, "SEND"),
-    (4, 130, 43, 14, "TRADE"),
-    (64, 130, 32, 14, "DEL"),
-    (100, 130, 42, 14, "OK"),
-    (100, 146, 42, 14, "REG"),
+    (8, 0, 48, 16, "CARD"),
+    (56, 0, 72, 16, "EDIT"),
+    (128, 0, 56, 16, "TRADE"),
+    (184, 0, 56, 16, "SELECT"),
+    (0, 48, 68, 16, "BINDER"),
+    (72, 48, 80, 16, "HERO CARD"),
+    (152, 48, 68, 16, "FAVES"),
+    (0, 64, 72, 16, "OTHER"),
+    (72, 64, 88, 16, "(SPECIAL)"),
+    (160, 64, 96, 16, "SET 7 8 9"),
+    (0, 80, 94, 16, "SET1 CARDS"),
+    (96, 80, 160, 16, "SET 2 3 4 5 6"),
+    (0, 96, 100, 16, "ALL CARDS"),
+    (136, 96, 108, 16, "TOY CARDS"),
+    (0, 112, 120, 16, "JUMBO CARD"),
+    (120, 112, 72, 16, "NEW"),
+    (224, 112, 32, 16, "SEND"),
+    (0, 128, 50, 16, "TRADE"),
+    (60, 128, 40, 16, "DEL"),
+    (100, 128, 42, 16, "OK"),
+    (100, 144, 42, 16, "REG"),
 ]
+
+# Small 12px-high labels drawn with fonts.NFTR (proportional ASCII): (x, y, w, h, text)
+MENU_CARD_SMALL_LABELS: list[tuple[int, int, int, int, str]] = [
+    (96, 160, 36, 12, "NO."),
+    (132, 160, 32, 12, "ATK"),
+    (164, 160, 32, 12, "DEF"),
+    (196, 160, 40, 12, "HP"),
+    (96, 172, 32, 12, "FIN"),
+    (128, 172, 29, 12, "ELM"),
+    (100, 100, 36, 12, "SPEC"),
+    (228, 172, 28, 12, "RID"),
+    (96, 184, 36, 12, "CRIT"),
+    (132, 184, 36, 12, "SWAP"),
+    (168, 184, 28, 12, "DEL"),
+    (196, 184, 28, 12, "ALL"),
+    (224, 184, 32, 12, "RAR."),
+    (16, 228, 28, 12, "MDL"),
+    (44, 228, 36, 12, "REG"),
+]
+
+# Unreferenced Japanese label in the small-font strip (no spr3d quad uses it); clear it.
+MENU_CARD_CLEAR_RECTS: list[tuple[int, int, int, int]] = [
+    (165, 172, 61, 12),
+]
+
+MENU_CARD_SLICED_HEADER: tuple[list[tuple[int, int, int, int]], str] = (
+    [(240, 0, 16, 16), (240, 16, 16, 16), (240, 32, 16, 16), (240, 48, 8, 16)],
+    "SEND",
+)
 
 
 BUTTON3D_LINES: list[tuple[int, int, int, int, str]] = [
@@ -672,12 +704,111 @@ def edit_freeride_cardget_bg(data: bytes) -> bytes:
     return replace_pixels(data, bytes(pixels), image=texture)
 
 
-def edit_menu_card(data: bytes, font) -> bytes:
+def _dominant_bright_index(texture, x: int, y: int, width: int, height: int) -> int:
+    counts: dict[int, int] = {}
+    for yy in range(y, y + height):
+        for xx in range(x, x + width):
+            index = texture.index_at(xx, yy)
+            if index < len(texture.palette):
+                r, g, b = texture.palette[index]
+                if 0.299 * r + 0.587 * g + 0.114 * b > 60:
+                    counts[index] = counts.get(index, 0) + 1
+    if not counts:
+        return 15
+    return max(counts, key=counts.__getitem__)
+
+
+def _nitro_ink_width(nitro, text: str) -> int:
+    pen = 0
+    right = 0
+    for char in text:
+        glyph = nitro.glyph(char)
+        if glyph is not None:
+            for gy, row in enumerate(glyph):
+                for gx, value in enumerate(row):
+                    if value:
+                        right = max(right, pen + gx + 1)
+        pen += nitro.advance(char)
+    return right
+
+
+def _stamp_small_label(
+    pixels: bytearray,
+    texture,
+    nitro,
+    text: str,
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    color_index: int,
+) -> None:
+    ink_width = _nitro_ink_width(nitro, text)
+    start_x = x + (1 if ink_width + 2 <= width else 0)
+    stamp_y = y - 2
+
+    def put(px: int, py: int, index: int) -> None:
+        if x <= px < x + width and y <= py < y + height:
+            set_index(pixels, texture, px, py, index)
+
+    pen = start_x
+    for char in text:
+        glyph = nitro.glyph(char)
+        advance = nitro.advance(char)
+        if glyph is not None:
+            for gy in range(nitro.cell_height):
+                row = glyph[gy]
+                for gx in range(nitro.cell_width):
+                    if not row[gx]:
+                        continue
+                    put(pen + gx + 1, stamp_y + gy + 1, 1)
+            for gy in range(nitro.cell_height):
+                row = glyph[gy]
+                for gx in range(nitro.cell_width):
+                    if row[gx]:
+                        put(pen + gx, stamp_y + gy, color_index)
+        pen += advance
+
+
+def _stamp_sliced_label(pixels: bytearray, texture, font, rects, text: str) -> None:
+    from .textfmt import to_fullwidth
+
+    total_width = sum(width for _x, _y, width, _height in rects)
+    canvas = [[False] * total_width for _ in range(16)]
+    pen = max(0, (total_width - 8 * len(text)) // 2)
+    for char in to_fullwidth(text):
+        glyph = font.glyph(char)
+        if glyph is not None:
+            for gy in range(16):
+                for gx in range(8):
+                    if glyph[gy][gx] and pen + gx < total_width:
+                        canvas[gy][pen + gx] = True
+        pen += 8
+    offset = 0
+    for x, y, width, height in rects:
+        fill_rect(pixels, texture, x, y, width, height, 0)
+        for yy in range(min(height, 16)):
+            for xx in range(width):
+                if offset + xx < total_width and canvas[yy][offset + xx]:
+                    set_index(pixels, texture, x + xx, y + yy, 15)
+        offset += width
+
+
+def edit_menu_card(data: bytes, font, nitro) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
     for x, y, width, height, text in MENU_CARD_LABELS:
         fill_rect(pixels, texture, x, y, width, height, 0)
-        stamp_text(pixels, texture, font, text, x + 1, y, 15)
+        offset = 1 if 8 * len(text) + 1 <= width else 0
+        stamp_text(pixels, texture, font, text, x + offset, y, 15)
+    for x, y, width, height, text in MENU_CARD_SMALL_LABELS:
+        color = _dominant_bright_index(texture, x, y, width, height)
+        fill_rect(pixels, texture, x, y, width, height, 0)
+        _stamp_small_label(pixels, texture, nitro, text, x, y, width, height, color)
+    for x, y, width, height in MENU_CARD_CLEAR_RECTS:
+        fill_rect(pixels, texture, x, y, width, height, 0)
+    rects, text = MENU_CARD_SLICED_HEADER
+    _stamp_sliced_label(pixels, texture, font, rects, text)
     return replace_pixels(data, bytes(pixels))
 
 
@@ -699,7 +830,7 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
     for rom_file, add_data, members in iter_paz_archives(rom):
         targets = []
         if "menu_card.tex" in members:
-            targets.append(("menu_card.tex", edit_menu_card, font))
+            targets.append(("menu_card.tex", edit_menu_card, font, nitro))
         if "button3D.tex" in members:
             targets.append(("button3D.tex", edit_button3d, nitro))
         if "mes_trade.tex" in members:
@@ -722,9 +853,9 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("spotname01.tex", edit_spotname01, nitro))
         if "story_map0.tex" in members:
             targets.append(("story_map0.tex", edit_story_map0, nitro))
-        for member, editor, editor_font in targets:
+        for member, editor, *editor_args in targets:
             original = read_member(add_data, member)
-            edited = editor(original, editor_font)
+            edited = editor(original, *editor_args)
             diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
             patches.append(
                 {
