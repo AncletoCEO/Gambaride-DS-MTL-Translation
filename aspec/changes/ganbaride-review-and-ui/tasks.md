@@ -79,14 +79,16 @@
 - [x] `CF_text.tex`: verificada con el decode 8bpp correcto; ya está en inglés
       (`C:COMPLETE COMPLETE`), no requiere edición.
 - [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.
-- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): traducidos 20 rects aislados de texto
+- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): traducidos 21 rects aislados de texto
       (`STAMINA`/`ATTACK`/`DEFENSE`/`FINISHER`, `ACCEL`, `JUNGLE`, `CANAL`, `PARK`, `MIGHTY`,
-      `STN`, `ALLEY`, `SHOPPING`, `GAME`, `CENTER`, `TV`, `CORNER`, `PENGUIN`, `BIG AREA`) con
-      `edit_spotname01`. **Bloqueo**: los rects solapados comparten píxeles con prefijos recortados
-      (p. ej. `ジムショ` r056 contiene `ジム` r057; `ヘンデンショ` r032 contiene r033; el grid de
-      kana r059/r060 se recorta por glifos individuales). No se pueden traducir de forma
-      independiente sin reempaquetar el atlas y actualizar los quads `.spr3d`; pendiente decidir
-      si se repackea o se deja como fuente/arte.
+      `STN`, `ALLEY`, `SHOPPING`, `GAME`, `CENTER`, `TV`, `CORNER`, `PENGUIN`, `POWER`, `BIG AREA`)
+      con `edit_spotname01`. **Bloqueo**: los rects solapados comparten píxeles con prefijos
+      recortados (p. ej. `ジムショ` r056 contiene `ジム` r057; `ヘンデンショ` r032 contiene r033; el
+      grid de kana r059/r060 se recorta por glifos individuales). No se pueden traducir de forma
+      independiente sin reempaquetar el atlas; el repack en espacio libre no es viable porque las
+      zonas fuera de rects (14.4%) contienen gráficos/texto no referenciados (p. ej. dígitos) y no
+      hay ningún hueco 20x12 realmente vacío. Pendiente: repack con ampliación/limpieza del atlas
+      o dejar como fuente/arte.
 - [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): traducidos 14 rects de palabras aislados
       (`SHOPPING CENTER`, `DELUSION`, `AREA`, `PENGUIN`, `POWER`, `BIG AREA`, `SHOPPING`, `GAME`,
       `CENTER`, `TV`, `JUNGLE`, `PARK`, `MIGHTY STN`, `ALLEY`) con `edit_story_map0`. Mismo

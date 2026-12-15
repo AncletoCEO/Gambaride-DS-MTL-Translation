@@ -233,6 +233,7 @@ SPOTNAME01_RECTS: list[tuple[int, int, int, int, str]] = [
     (108, 116, 32, 12, "CORNER"),
     (216, 116, 36, 12, "PENGUIN"),
     (156, 176, 64, 12, "BIG AREA"),
+    (216, 164, 40, 12, "POWER"),
 ]
 
 

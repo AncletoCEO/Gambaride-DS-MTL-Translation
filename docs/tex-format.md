@@ -94,7 +94,9 @@ The API lives in `tools/nds_translate/tex.py`:
 - `spotname01.tex` (`adv_cmn0.paz`, 4bpp 256x256): packed atlas with stat labels, icons,
   `LEVEL UP`, place-name words and a 12x12 kana glyph grid used by `.spr3d` records to compose
   names. Isolated text rects are translated in `edit_spotname01`; overlapping composite fragments
-  and the glyph grid still need composition analysis.
+  and the glyph grid still need composition analysis. Repacking overlapping sub-rects into free
+  atlas space is not currently possible: the ~14% outside `.spr3d` rects still contains
+  unreferenced graphics/text and has no blank 20x12 rectangle.
 - `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): packed spot-name atlas; isolated word rects
   are translated in `edit_story_map0`, while overlapping composite/title fragments still need
   composition analysis. `name_font_3d.tex` (`adv_cmn0.paz`) is a Japanese 3D name glyph atlas,
