@@ -67,8 +67,10 @@
 - [x] `CF_scanUP01.tex` (4bpp 256x256, `fk_cmpscan.paz`): traducidas las etiquetas principales
       `Stamina`/`Attack`/`Defense`/`Finisher` (x0-55, filas y20-79), `Minus`, los tokens
       `まい`/`あと`/`びょう` como `pcs`/`left`/`sec` y el título `Complete Scan Mode` (x2-183,
-      y131-148, fuente grande). Dígitos y gráficos quedan igual. `CF_scanUP01.spr3d` tiene 76
-      rects únicos para verificar si quedó algún fragmento.
+      y131-148, fuente grande). Dígitos y gráficos quedan igual. Verificado con los 76 rects
+      únicos de `CF_scanUP01.spr3d`: no quedan fragmentos japoneses.
+- [x] Parser `.spr3d` formalizado en `tools/nds_translate/spr3d.py` (`parse_spr3d`,
+      `unique_rects`) con test sintético en `tests/test_spr3d.py`.
 - [x] `mes_scan.tex` (4bpp 256x256): traducidos los 48 fragmentos de texto usando los
       rectángulos UV exactos de `mes_scan.spr3d` (51 rects únicos; se limpiaron además 2 textos
       no referenciados del atlas). Se conservan los gráficos (cajas grises, línea, START).
@@ -78,10 +80,13 @@
       (`C:COMPLETE COMPLETE`), no requiere edición.
 - [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.
 - [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas empaquetado con etiquetas de stats
-      (`タイリョク`/`コウゲキ`/`ボウギョ`/`ヒッサツ`/`アクティブ`), iconos, `LEVEL UP`, nombres de
-      lugares y menús; `spotname01.spr3d` da 185 rects únicos listos para mapear y traducir.
+      (`タイリョク`/`コウゲキ`/`ボウギョ`/`ヒッサツ`), iconos, `LEVEL UP`, nombres de lugares y
+      **un grid de glifos kana 12x12** (fuente para nombres compuestos). `spotname01.spr3d` da 185
+      rects; antes de traducir hay que separar palabras estáticas del grid de glifos y ver cómo
+      el juego compone los nombres con quads.
 - [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): mapa/fondo con listas de nombres de zonas en
-      japonés; `story_map0.spr3d` da 123 rects únicos para traducir.
+      japonés; `story_map0.spr3d` da 123 rects; mismo caso de atlas con fragmentos/glifos, revisar
+      composición antes de editar.
 - [ ] `name_font_3d.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas de glifos japonés para nombres 3D;
       revisar cómo lo usa el juego antes de tocar (no es texto plano editable).
 - [x] Reinsertar las texturas y validar el roundtrip ADD/LZS (patches de fuente + button3D,
