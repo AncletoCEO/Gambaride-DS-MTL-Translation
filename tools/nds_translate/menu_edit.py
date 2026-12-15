@@ -235,6 +235,25 @@ SPOTNAME01_RECTS: list[tuple[int, int, int, int, str]] = [
 ]
 
 
+# Isolated word rects from story_map0.spr3d.
+STORY_MAP0_RECTS: list[tuple[int, int, int, int, str]] = [
+    (72, 128, 76, 12, "SHOPPING CENTER"),
+    (148, 128, 56, 12, "DELUSION"),
+    (204, 128, 28, 12, "AREA"),
+    (92, 140, 36, 12, "PENGUIN"),
+    (128, 140, 40, 12, "POWER"),
+    (168, 140, 64, 12, "BIG AREA"),
+    (76, 152, 68, 12, "SHOPPING"),
+    (144, 152, 28, 12, "GAME"),
+    (172, 152, 32, 12, "CENTER"),
+    (204, 152, 28, 12, "TV"),
+    (68, 164, 36, 12, "JUNGLE"),
+    (104, 164, 36, 12, "PARK"),
+    (140, 164, 64, 12, "MIGHTY STN"),
+    (204, 164, 24, 12, "ALLEY"),
+]
+
+
 # (x, y, width, height, bg, color, (text, tx, ty, max_width, max_height, prefer_pil))
 CF_SCANUP01_LINES: list[
     tuple[int, int, int, int, int, int, tuple[str, int, int, int, int, bool]]
@@ -466,6 +485,26 @@ def edit_spotname01(data: bytes, font) -> bytes:
     return _edit_4bpp_texture(data, 256, draw)
 
 
+def edit_story_map0(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        for u, v, width, height, text in STORY_MAP0_RECTS:
+            fill_rect(pixels, texture, u, v, width, height, 0)
+            _stamp_fitted(
+                pixels,
+                texture,
+                font,
+                text,
+                u,
+                v,
+                width,
+                15,
+                max_height=height,
+                prefer_pil=True,
+            )
+
+    return _edit_4bpp_texture(data, 256, draw)
+
+
 def edit_ver_title_char(data: bytes, version: int) -> bytes:
     from PIL import Image, ImageDraw, ImageFont
 
@@ -597,6 +636,8 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("mmenu_under0.tex", edit_mmenu_under0, nitro))
         if "spotname01.tex" in members:
             targets.append(("spotname01.tex", edit_spotname01, nitro))
+        if "story_map0.tex" in members:
+            targets.append(("story_map0.tex", edit_story_map0, nitro))
         for member, editor, editor_font in targets:
             original = read_member(add_data, member)
             edited = editor(original, editor_font)

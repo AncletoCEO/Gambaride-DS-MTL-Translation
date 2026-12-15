@@ -85,9 +85,11 @@
       `edit_spotname01`. Pendientes: rects solapados (piezas de palabras compuestas) y el grid de
       glifos kana 12x12 que los registros `.spr3d` combinan para nombres dinámicos; requiere
       mapear la composición antes de editar.
-- [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): mapa/fondo con listas de nombres de zonas en
-      japonés; `story_map0.spr3d` da 123 rects; mismo caso de atlas con fragmentos/glifos, revisar
-      composición antes de editar.
+- [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): traducidos 14 rects de palabras aislados
+      (`SHOPPING CENTER`, `DELUSION`, `AREA`, `PENGUIN`, `POWER`, `BIG AREA`, `SHOPPING`, `GAME`,
+      `CENTER`, `TV`, `JUNGLE`, `PARK`, `MIGHTY STN`, `ALLEY`) con `edit_story_map0`. Pendientes
+      los fragmentos solapados/compuestos y las etiquetas estilizadas; revisar composición antes
+      de editar. `story_map0.spr3d` da 123 rects.
 - [ ] `name_font_3d.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas de glifos japonés para nombres 3D;
       revisar cómo lo usa el juego antes de tocar (no es texto plano editable).
 - [x] Reinsertar las texturas y validar el roundtrip ADD/LZS (patches de fuente + button3D,

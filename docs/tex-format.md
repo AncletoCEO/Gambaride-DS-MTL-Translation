@@ -95,9 +95,10 @@ The API lives in `tools/nds_translate/tex.py`:
   `LEVEL UP`, place-name words and a 12x12 kana glyph grid used by `.spr3d` records to compose
   names. Isolated text rects are translated in `edit_spotname01`; overlapping composite fragments
   and the glyph grid still need composition analysis.
-- `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): map/background with Japanese area-name lists;
-  needs per-fragment mapping. `name_font_3d.tex` (`adv_cmn0.paz`) is a Japanese 3D name glyph
-  atlas, not plain editable text.
+- `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): packed spot-name atlas; isolated word rects
+  are translated in `edit_story_map0`, while overlapping composite/title fragments still need
+  composition analysis. `name_font_3d.tex` (`adv_cmn0.paz`) is a Japanese 3D name glyph atlas,
+  not plain editable text.
 - `mes_scan.tex`: decoded as 256x256 4bpp and translated using the UV rectangles from
   `mes_scan.spr3d` (51 unique rects; text fragments rewritten in place, graphics preserved).
 - `.spr3d` sprite sheets (next to UI atlases): magic `spr\0`, `u32 count` at `0x0C`, header size
