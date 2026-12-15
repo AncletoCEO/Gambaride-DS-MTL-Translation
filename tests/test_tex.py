@@ -67,6 +67,19 @@ def test_replace_pixels_rejects_size_change():
         raise AssertionError("expected ValueError")
 
 
+def test_char_texture_is_tiled_and_roundtrips():
+    palette = _palette(16)
+    pixels = bytes((index * 7) % 256 for index in range(128))  # 16x16 at 4bpp
+    header = bytearray(_header(fmt=256, tiles_w=2, tiles_h=16, palette_end=40 + len(palette), pixel_size=len(pixels)))
+    struct.pack_into("<H", header, 10, 16)
+    data = bytes(header) + palette + pixels
+    texture = parse(data)
+
+    assert (texture.width, texture.height, texture.bpp) == (16, 16, 4)
+    assert texture.tiled is True
+    assert replace_pixels(data, texture.pixels) == data
+
+
 def test_index_packing_4bpp():
     palette = _palette(16)
     pixels = bytes([0x12, 0x34]) + bytes(2046)

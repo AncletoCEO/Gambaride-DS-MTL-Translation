@@ -52,8 +52,10 @@ Pending:
 - Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
   geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
   second color block still missing).
-- `.char` (`fmt=256`): the parser rejects it explicitly instead of writing garbage. It is an atlas
-  with a different packing (probably tiled) and must be mapped separately.
+- `.char` (`fmt=256`): 4bpp, 8x8 tiled raster, palette first. Dimensions: `width = field_0x10 * 8`,
+  `height = u16 @0x0A`; `parse()` untiles the pixels so the rest of the API stays linear, and
+  `replace_pixels()` re-tiles on write. Verified on `key.char` (256x256 keyboard/font atlas with
+  kana, ASCII upper/lowercase, digits and symbols).
 - `.scr`: 32x32 16-bit tilemap with a 32-byte header (2,080 bytes per file). Tile format and the
   associated `.char` asset still need mapping.
 

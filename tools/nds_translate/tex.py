@@ -46,6 +46,7 @@ class TextureImage:
     palette_offset: int
     palette_size: int
     palette_last: bool
+    tiled: bool = False
 
     def index_at(self, x: int, y: int) -> int:
         if self.bpp == 8:
@@ -84,7 +85,11 @@ def _dimensions(data: bytes | bytearray) -> tuple[int, int, int]:
     fmt2 = _u16(data, 10)
 
     if fmt == CHAR_FORMAT:
-        raise ValueError("char (fmt=256) textures are not decoded yet")
+        width = tiles_w * 8
+        height = fmt2
+        if width and height and width * height * 4 // 8 == pixel_size:
+            return width, height, 4
+        raise ValueError("cannot infer char texture dimensions")
 
     if tiles_h > 1:
         width = tiles_w * 8
@@ -128,6 +133,44 @@ def _palette(data: bytes | bytearray, offset: int, size: int) -> tuple[tuple[int
     return tuple(colors)
 
 
+def _untile4(data: bytes, width: int, height: int) -> bytes:
+    output = bytearray(width * height // 2)
+    tiles_w = width // 8
+    for ty in range(height // 8):
+        for tx in range(tiles_w):
+            base = (ty * tiles_w + tx) * 32
+            for y in range(8):
+                for x in range(8):
+                    byte = data[base + y * 4 + (x >> 1)]
+                    value = (byte >> 4) if (x & 1) else (byte & 0x0F)
+                    position = (ty * 8 + y) * width + tx * 8 + x
+                    target = position >> 1
+                    if position & 1:
+                        output[target] = (output[target] & 0x0F) | (value << 4)
+                    else:
+                        output[target] = (output[target] & 0xF0) | value
+    return bytes(output)
+
+
+def _tile4(data: bytes, width: int, height: int) -> bytes:
+    output = bytearray(width * height // 2)
+    tiles_w = width // 8
+    for ty in range(height // 8):
+        for tx in range(tiles_w):
+            base = (ty * tiles_w + tx) * 32
+            for y in range(8):
+                for x in range(8):
+                    position = (ty * 8 + y) * width + tx * 8 + x
+                    byte = data[position >> 1]
+                    value = (byte >> 4) if (position & 1) else (byte & 0x0F)
+                    target = base + y * 4 + (x >> 1)
+                    if x & 1:
+                        output[target] = (output[target] & 0x0F) | (value << 4)
+                    else:
+                        output[target] = (output[target] & 0xF0) | value
+    return bytes(output)
+
+
 def parse(data: bytes | bytearray) -> TextureImage:
     if not is_texture(data):
         raise ValueError("not a tex\\0 texture")
@@ -147,16 +190,21 @@ def parse(data: bytes | bytearray) -> TextureImage:
 
     if pixel_offset + pixel_size > len(data):
         raise ValueError("pixel block outside the texture")
+    pixels = bytes(data[pixel_offset : pixel_offset + pixel_size])
+    tiled = fmt == CHAR_FORMAT
+    if tiled and bpp == 4:
+        pixels = _untile4(pixels, width, height)
     return TextureImage(
         width=width,
         height=height,
         bpp=bpp,
         palette=_palette(data, palette_offset, palette_size),
-        pixels=bytes(data[pixel_offset : pixel_offset + pixel_size]),
+        pixels=pixels,
         pixel_offset=pixel_offset,
         palette_offset=palette_offset,
         palette_size=palette_size,
         palette_last=palette_last,
+        tiled=tiled,
     )
 
 
@@ -190,7 +238,8 @@ def replace_pixels(data: bytes | bytearray, pixels: bytes) -> bytes:
             f"pixel block must keep its size ({len(image.pixels)}); got {len(pixels)}"
         )
     output = bytearray(data)
-    output[image.pixel_offset : image.pixel_offset + len(pixels)] = pixels
+    stored = _tile4(pixels, image.width, image.height) if image.tiled else pixels
+    output[image.pixel_offset : image.pixel_offset + len(stored)] = stored
     return bytes(output)
 
 
