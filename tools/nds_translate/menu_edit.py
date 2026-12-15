@@ -327,6 +327,14 @@ SPOTNAME01_CLEAR_RECTS: list[tuple[int, int, int, int]] = [
     (36, 104, 24, 12),
 ]
 
+# Name-entry keyboard command row in key.char / key_blank.char (x, y, w, h, text).
+KEYBOARD_COMMANDS: list[tuple[int, int, int, int, str]] = [
+    (0, 192, 40, 16, "SMALL"),
+    (53, 192, 54, 16, "CONFIRM"),
+    (112, 192, 40, 16, "BACK"),
+    (154, 192, 44, 16, "NEXT"),
+]
+
 
 # Word rects from story_map0.spr3d (white text on the dark map background).
 STORY_MAP0_RECTS: list[tuple[int, int, int, int, str]] = [
@@ -538,6 +546,37 @@ def _blit_strip(
                 set_index(pixels, texture, dst_x + xx, dst_y + yy, strip[sy][sx])
 
 
+def _draw_antialias_text(
+    pixels: bytearray,
+    texture,
+    text: str,
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    size: int = 12,
+) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+
+    pil_font = ImageFont.load_default(size=size)
+    bbox = pil_font.getbbox(text)
+    text_width = max(1, bbox[2] - bbox[0])
+    text_height = max(1, bbox[3] - bbox[1])
+    canvas = Image.new("L", (text_width + 2, text_height + 2), 0)
+    ImageDraw.Draw(canvas).text((1 - bbox[0], 1 - bbox[1]), text, font=pil_font, fill=255)
+    levels = (0, 90, 123, 148, 180, 205, 230, 255)
+    offset_x = x + max(0, (width - text_width) // 2)
+    offset_y = y + max(0, (height - text_height) // 2)
+    for py in range(canvas.height):
+        for px in range(canvas.width):
+            value = canvas.getpixel((px, py))
+            if not value:
+                continue
+            index = min(range(8), key=lambda i: abs(levels[i] - value))
+            if index:
+                set_index(pixels, texture, offset_x + px - 1, offset_y + py, index)
+
+
 def _edit_4bpp_texture(data: bytes, width: int, draw) -> bytes:
     texture = parse_4bpp(data, width=width)
     pixels = bytearray(texture.pixels)
@@ -718,6 +757,15 @@ def edit_spotname01(data: bytes, font) -> bytes:
         paste_rect(32, 226, 24, 10, sea, 0, 0)
 
     return _edit_4bpp_texture(data, 256, draw)
+
+
+def edit_keyboard_char(data: bytes) -> bytes:
+    texture = parse(data)
+    pixels = bytearray(texture.pixels)
+    for x, y, width, height, text in KEYBOARD_COMMANDS:
+        fill_rect(pixels, texture, x, y, width, height, 0)
+        _draw_antialias_text(pixels, texture, text, x, y, width, height, size=12)
+    return replace_pixels(data, bytes(pixels), image=texture)
 
 
 def edit_spotname01_spr3d(data: bytes) -> bytes:
@@ -1287,6 +1335,9 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             elif member == "freeride_cardgetBG.tex":
                 original = read_member(add_data, member)
                 edited = edit_freeride_cardget_bg(original)
+            elif member in ("key.char", "key_blank.char"):
+                original = read_member(add_data, member)
+                edited = edit_keyboard_char(original)
             else:
                 continue
             diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]

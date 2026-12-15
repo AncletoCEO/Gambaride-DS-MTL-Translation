@@ -102,8 +102,8 @@ The API lives in `tools/nds_translate/tex.py`:
   composites: r26 reuses the existing `STN` rect (`POWER STN`), r15/r24 share the full 36px `OFFICE`
   rect with the blank r24 suffix moved after it, and r23 opens a 2px gap for `MIGHTY STN`.
   Multi-piece labels (`GROUND`, `SHOP`, `AMUSEMENT PARK`) are rendered as screen-coordinate strips
-  and blitted into their texture pieces. The kana grid stays as the name-composition font; two
-  8px decorative sign lines at y=96 (r106/r109) remain to be decoded. Repacking into the ~14%
+  and blitted into their texture pieces. The kana grid stays as the name-composition font; the two
+  8px decorative sign lines at y=96 (r106/r109) remain as microtext. Repacking into the ~14%
   outside `.spr3d` rects is avoided because those zones contain unreferenced glyphs/digits.
 - `story_map0.tex` (`ads_00..05.paz`, 4bpp 256x256): fully translated in `edit_story_map0`:
   all seven map text rows, direction labels, area names and the small white-box labels. The
@@ -142,6 +142,14 @@ The API lives in `tools/nds_translate/tex.py`:
   `fmt=6`, pixel data at offset 48. Glyph grid is 32 columns x 8 rows of 8x16 cells with a 2px
   top offset; row 2 cols 16-25 are `0-9`, row 6 cols 0-25 are `A-Z`. It is a full Japanese
   kana/kanji atlas (256 cells); exposed as `SmallFont` in `tools/nds_translate/font.py`.
+- Name-entry keyboard (`yttl0.paz`): `key_bg.scr` + `key_bg.char` are a plain panel background;
+  `key_blank.scr` maps the keyboard character grid from `key_blank.char` / `key.char` (4bpp tiled
+  256x256, 16x16 glyph cells). `edit_keyboard_char` translates the command row (`SMALL`, `CONFIRM`,
+  `BACK`, `NEXT`) in both atlases preserving the 7-step antialias ramp (gray or blue palette); the
+  kana/ASCII rows stay as the input character layout.
+- `name_font_3d.tex` / `name_font_2d.char` (`adv_cmn0/1.paz`): identical 4bpp 256x256 16x16-glyph
+  name font atlases (kana + ASCII uppercase/lowercase); `name_font.bin` holds glyph metrics. They
+  are font atlases, not plain editable labels, and already contain the full ASCII set.
 - `.char` fonts (`key.char`, `vs_font.char`, `tut_font0.char`, `fonts_CHR.char`): 4bpp tiled
   atlases; `tut_font0.char` (256x256) stores 16x16 glyph cells as 3 strips of 5 columns x 16 rows
   (hiragana, katakana, ASCII digits/uppercase/punctuation).

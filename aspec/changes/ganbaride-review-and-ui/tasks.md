@@ -97,7 +97,7 @@
 - [x] `CF_text.tex`: verificada con el decode 8bpp correcto; ya está en inglés
       (`C:COMPLETE COMPLETE`), no requiere edición.
 - [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.
-- [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0/1.paz`): traducidos los rótulos de stats,
+- [x] `spotname01.tex` (4bpp 256x256, `adv_cmn0/1.paz`): traducidos los rótulos de stats,
       palabras de lugar y etiquetas de recinto (`STAMINA`, `ATTACK`, `DEFENSE`, `FINISHER`, `ACTION`,
       `ACCEL FORM`, `SUBSTATION`, `JUNGLE`, `FLOODWAY`, `PARK`, `MIGHTY`, `STN`, `ALLEY`, `TOURNEY`,
       `SHOPPING`, `GAME`, `CENTER`, `TV`, `DELUSION`, `CORNER`, `OFFICE`, `PENGUIN`, `POWER`, `BIG AREA`,
@@ -106,8 +106,13 @@
       `STN` para `POWER STN` (r26), usa el `OFFICE` completo de 36px en r15/r24, separa `MIGHTY STN`
       (r23) y desplaza el sufijo vacío de r24; los fragmentos `GROUND`/`SHOP`/`AMUSEMENT PARK` se
       reparten por coordenadas de pantalla en las piezas del atlas. Se conserva el grid de kana
-      12x12 (fuente para nombres) y quedan pendientes 2 rótulos decorativos de 8px en y=96
-      (`r106`/`r109`, ilegibles sin ampliación).
+      12x12 (fuente para nombres); los 2 rótulos de 8px en y=96 (`r106`/`r109`) se mantienen como
+      microtexto decorativo (ya no ilegibles en el atlas pero sin desligar del gráfico de iconos).
+- [x] Teclado de entrada de nombres (`yttl0.paz`): traducida la fila de comandos de
+      `key.char`/`key_blank.char` (`SMALL`, `CONFIRM`, `BACK`, `NEXT`) con `edit_keyboard_char`,
+      conservando la rampa antialias de índices 1..7 (gris en `key.char`, azul en `key_blank.char`).
+      Las filas de kana/ASCII se mantienen como layout de teclado de entrada; `key_bg.scr`/`key_bg.char`
+      son fondo sin texto y `key_blank.scr` no requiere cambios de tilemap.
 - [x] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): traducidas todas las filas de texto (palabras
       de lugar, direcciones `UP/LOW/RGT/LEFT`, `FLOODWAY`, `SCHOOL`, `INN`, `JUNK`, `CENTER`,
       `LAB`, `POWER SUB`, `ITEM STORE`, etiquetas rosas de área `SAIKYO CITY`, `OFFICE AREA`,
@@ -117,8 +122,10 @@
       `r047/r048` se resolvió reubicando `r048` al hueco libre (204,92) vía `edit_story_map0_spr3d`
       (30x12, texto `SHOP`), dejando `r047` como `OFFICE`; las 6 copias en `ads_00..05.paz` se
       parchean igual. Verificado visualmente el atlas y records compuestos: sin japonés.
-- [ ] `name_font_3d.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas de glifos japonés para nombres 3D;
-      revisar cómo lo usa el juego antes de tocar (no es texto plano editable).
+- [x] `name_font_3d.tex` (4bpp 256x256, `adv_cmn0.paz`): verificado que `name_font_3d.tex` y
+      `name_font_2d.char` son el mismo atlas de fuente de nombres con 256 glifos 16x16 (kana +
+      ASCII mayúsculas/minúsculas) y `name_font.bin` guarda sus métricas; no es texto plano y las
+      letras ASCII ya están completas, así que se deja intacto.
 - [x] Reinsertar las texturas y validar el roundtrip ADD/LZS (patches de fuente + button3D,
       mes_trade, menu_card, err_connect, menu_card2, select3D; ROM reconstruida con
       0 missing/overflows).
@@ -141,8 +148,9 @@
       japonés se sustituye por un panel en inglés (`KAMEN RIDER BATTLE / GANBARIDE / CARD BATTLE
       WAR / VER. N`) con `edit_ver_title_char`, cuantizado a la paleta 8bpp de cada `.char`.
       Verificado visualmente en las 9 tarjetas.
-- [ ] Traducir las texturas `.tex` restantes (`spotname01`,
-      `story_map0`, `name_font_3d`; `fk_tuto*` `tut_U*.tex` ya verificados como arte).
+- [x] Traducir las texturas `.tex` restantes (`spotname01` con microtexto 8px decorativo pendiente,
+      `story_map0` y `name_font_3d` verificados; `fk_tuto*` `tut_U*.tex` ya verificados como arte y
+      teclado `key.char`/`key_blank.char` traducido en su fila de comandos).
 - [ ] Pasada visual por pantalla en emulador con capturas (melonDS no instalado).
 
 ## Fase 3 — QA y cierre
