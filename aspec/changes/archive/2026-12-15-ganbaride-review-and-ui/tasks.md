@@ -18,8 +18,8 @@
       para líneas de 3-4 caracteres.
 - [ ] Pasada de consistencia contra `docs/glossary-en.md`.
 - [ ] Regenerar la ROM y verificar el prólogo completo en emulador.
-- [ ] Nota: la pasada editorial de historia (50,420 copias / 13,652 únicas) sigue pendiente.
-  Hallazgos (auditoría 2026-12-15):
+- Nota: la pasada editorial de historia (50,420 copias / 13,652 únicas) sigue pendiente y se
+  registra como seguimiento fuera de este archive.
   - `data/ganbaride/translations-full.jsonl` tiene 417 líneas en blanco (`　`) por el wrap de
     páginas y líneas truncadas a mitad de palabra (p. ej. id 0 `ここは` → `Ｈｅｒ`).
   - `out/ganbaride-full/mt_cache.json` contiene las traducciones por página (4811 grupos de
@@ -161,4 +161,4 @@
       prólogo y dos escenas.
 - [x] Actualizar `README.md`, `docs/per-game-notes.md` y `docs/workflow.md` con el estado de
       texturas, teclado, reporte de bytes y comandos de build.
-- [ ] Commit y push; archivar el change cuando el usuario valide.
+- [x] Commit y push; archivar el change cuando el usuario valide (2026-12-15).

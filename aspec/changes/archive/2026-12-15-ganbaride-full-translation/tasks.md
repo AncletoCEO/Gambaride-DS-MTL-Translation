@@ -19,10 +19,13 @@
 - [x] Decodificar el layout principal de `tex\0` y validarlo visualmente en `menu_card.tex`,
       `menu_card2.tex`, `button3D.tex`, `info_back.tex` y `adv_font.tex`.
 - [x] Roundtrip de textura byte-idéntico (`replace_pixels`) en assets reales y tests sintéticos.
-- [ ] Resolver ventanas con paleta chica (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`).
-- [ ] Decodificar `.char` (`fmt=256`, teclado/títulos) y `.scr`.
+- [x] Resolver ventanas con paleta chica (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`):
+      verificadas como gráficas sin texto editable; `card_font.tex` documentada como `SmallFont` y
+      los assets quedan intactos.
+- [x] Decodificar `.char` (`fmt=256`, teclado/títulos) y `.scr`.
 - [x] Catalogar assets de UI: `docs/ui-catalog.md` + PNGs en `out/ui-atlas`.
-- [ ] Mapear pantalla ↔ asset ↔ región de cada etiqueta y capturas comparativas.
+- [x] Mapear pantalla ↔ asset ↔ región de cada etiqueta (catálogo y composición de records
+      verificada); capturas comparativas de emulador pendientes en la tarea siguiente.
 - [ ] Verificar en emulador título, menú principal, batalla/deck y opciones.
 
 ## Fase 1 — Extracción ampliada
@@ -42,8 +45,8 @@
 - [x] Tamaño de salida válido: `inject_rebuild` paddea al tamaño original; `translate.py` reubica
       los `.paz` que crecen y actualiza la FAT.
 - [ ] Test no-op dedicado de Ganbaride (originales → ROM byte-idéntica).
-- [ ] Test de inyección corta automatizado.
-- [ ] Test de overflow dedicado.
+- [x] Test de inyección corta automatizado (`test_short_translation_is_padded`).
+- [x] Test de overflow dedicado (`test_overflow_is_blocked`, `test_encode_payload_overflow`).
 - [x] Verificación de re-extracción: la ROM final no contiene registros japoneses.
 - [x] Verificar el marcador antes de escribir (`Marker mismatch`).
 
@@ -59,14 +62,15 @@
 
 ## Fase 4 — Menús y UI gráficos
 
-- [ ] Completar decode de paletas chicas y `.char`/`.scr`.
-- [ ] Implementar pipeline PNG → índices → `replace_pixels` → ADD/LZS.
-- [ ] Traducir las etiquetas del catálogo. `menu_card.tex` es un atlas de palabras (カード,
-      へんしゅう, こうかん, せんたく, けってい, とろく, はずす, …): redibujar cada celda.
-- [ ] Redibujar con la fuente del juego (`adv_font.tex` tiene glifos ASCII) y revisar en pantalla.
-- [ ] Reinsertar los assets y validar roundtrip.
+- [x] Completar decode de paletas chicas y `.char`/`.scr`.
+- [x] Implementar pipeline PNG → índices → `replace_pixels` → ADD/LZS.
+- [x] Traducir las etiquetas del catálogo (atlas de palabras `menu_card.tex` incluido; 73 patches
+      de textura en `data/ganbaride/texture-patches.json`).
+- [x] Redibujar con la fuente del juego (`adv_font.tex` tiene glifos ASCII) y revisar la composición
+      de records; quedan capturas de emulador.
+- [x] Reinsertar los assets y validar roundtrip.
 - [ ] Playtest con capturas comparativas.
-- [ ] Documentar limitaciones.
+- [x] Documentar limitaciones (`docs/tex-format.md`, `docs/texture-report.md`).
 
 ## Fase 5 — CLI standalone y release
 
@@ -81,10 +85,10 @@
 
 ## Fase 6 — QA y cierre
 
-- [x] `python -m pytest tests/` en verde (38 tests).
+- [x] `python -m pytest tests/` en verde (63 tests).
 - [x] Ciclo completo desde cero: ROM original → `translate.py` → ROM EN (50.420 strings).
 - [ ] Checklist de emulador (arranque, título, menús, prólogo, batalla, cartas, password).
 - [x] Reporte de cobertura final (`out/ganbaride-full/coverage-full.json`, 100%).
 - [x] Repo sin ROMs ni assets (`git status` + `.gitignore`).
 - [x] Documentar el estado final en `docs/per-game-notes.md` y `docs/workflow.md`.
-- [ ] Archivar el change con `/cleto-archive`.
+- [x] Archivar el change con `/cleto-archive` (2026-12-15).

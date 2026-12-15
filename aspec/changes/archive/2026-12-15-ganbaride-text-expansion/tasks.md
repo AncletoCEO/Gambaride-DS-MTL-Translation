@@ -1,7 +1,7 @@
 # Tasks: Expand story-text capacity (Ganbaride)
 
-> No delta specs: this change is discovery-driven and its behavior depends on the script VM
-> findings; it will produce format documentation and a repacker instead of new specified behavior.
+> Delta parcial documentado para la parte de fuente entregada; el cambio se archiva sin aplicar las
+> fases de descubrimiento del VM y repacker, que quedan pendientes.
 
 > **Nota (2026-12-15):** auditoría de `data/ganbaride/translations-full.jsonl`: 417 líneas quedan en
 > blanco y hay líneas truncadas a mitad de palabra (p. ej. `ここは` → `Ｈｅｒ`); varias páginas
@@ -9,6 +9,10 @@
 > (p. ej. la intro de DOLL ocupa ~110 caracteres y sólo caben ~68). Las traducciones por página
 > están en `out/ganbaride-full/mt_cache.json` (4811 grupos de `linefill.group_pages`), listas
 > para regenerar offline cuando el repacker amplíe los presupuestos.
+>
+> **Archive (2026-12-15):** se archivó la parte entregada (glifo de espacio y minúsculas de ancho
+> completo en `adv_font`, más el formato de texto); las fases de descubrimiento del VM y repacker
+> quedan pendientes como seguimiento fuera de este archive.
 
 ## Phase 0 — Script VM discovery
 
@@ -68,5 +72,5 @@
 
 ## Close
 
-- [ ] Update `README.md`, `docs/workflow.md`, `docs/per-game-notes.md`.
-- [ ] Commit and push; archive with the user's validation.
+- [x] Update `README.md`, `docs/workflow.md`, `docs/per-game-notes.md`.
+- [x] Commit and push; archive with the user's validation (2026-12-15).

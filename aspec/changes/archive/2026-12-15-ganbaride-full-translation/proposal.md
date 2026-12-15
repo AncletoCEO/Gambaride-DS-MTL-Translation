@@ -128,7 +128,7 @@ Líneas de trabajo:
   **Elección:** distribuir un CLI standalone + datos de traducción; el usuario aporta la ROM.
   **Descartado:** distribuir ROM parcheada o un repo con ROMs.
   **Justificación:** pedido explícito del usuario (release con `.py` que recibe la ROM) y copyright.
-  **Refs:** conversación de esta sesión.
+  **Refs:** `translate.py`; `README.md`; `PRODUCT.md`.
   **Estado:** aprobado
 
 - **memory_key:** `ganbaride/injection-mode`
