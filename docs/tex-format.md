@@ -54,6 +54,10 @@ Pending:
 - Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
   geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
   second color block still missing).
+- `.char` fonts (`key.char`, `vs_font.char`, `tut_font0.char`, `fonts_CHR.char`): 256x256 4bpp
+  with 16x16 glyph cells laid out in a 16x16 grid (256 glyphs). The small 8x8 UI text seen in
+  `button3D.tex` / `menu_card2.tex` is a different bitmap font that still needs to be located
+  (`card_font.tex` decodes as noise until its 4-color palette/banking is resolved).
 - `.char` (`fmt=256`): 4bpp, 8x8 tiled raster, palette first. Dimensions: `width = field_0x10 * 8`,
   `height = u16 @0x0A`; `parse()` untiles the pixels so the rest of the API stays linear, and
   `replace_pixels()` re-tiles on write. Verified on `key.char` (256x256 keyboard/font atlas with
