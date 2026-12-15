@@ -63,27 +63,29 @@
       Contiene iconos/arte arriba y un atlas de palabras/frases japonés abajo (filas de 16px:
       `データせんたく`, `さいしょから はじめる`, `はい`, `いいえ`, `メインメニュー`, `カード`,
       `ストーリー`, `バインダー`, `フリーライド`, `パスワード`, `ひとり`, `ふたり`, `バトル`,
-      `つうしん`, mensajes de guardado/conexión, etc.). Pendiente: mapear los rectángulos de cada
-      fragmento que recorta el juego antes de redibujar en inglés. `mmenu_under1.tex` no mostró
-      texto.
+      `つうしん`, mensajes de guardado/conexión, etc.). `mmenu_under0.spr3d` ya da los 96 rects
+      UV únicos (137 registros / 601 quads); pendiente traducir cada rect. `mmenu_under1.tex` no
+      mostró texto.
 - [x] `CF_scanUP01.tex` (4bpp 256x256, `fk_cmpscan.paz`): traducidas las etiquetas principales
       `Stamina`/`Attack`/`Defense`/`Finisher` (x0-55, filas y20-79), `Minus`, los tokens
       `まい`/`あと`/`びょう` como `pcs`/`left`/`sec` y el título `Complete Scan Mode` (x2-183,
-      y131-148, fuente grande). Dígitos y gráficos quedan igual.
+      y131-148, fuente grande). Dígitos y gráficos quedan igual. `CF_scanUP01.spr3d` tiene 76
+      rects únicos para verificar si quedó algún fragmento.
+- [x] `mes_scan.tex` (4bpp 256x256): traducidos los 48 fragmentos de texto usando los
+      rectángulos UV exactos de `mes_scan.spr3d` (51 rects únicos; se limpiaron además 2 textos
+      no referenciados del atlas). Se conservan los gráficos (cajas grises, línea, START).
+      Descubierto el formato `.spr3d`, que da las coordenadas UV de cada sprite
+      (ver `docs/tex-format.md`).
 - [x] `CF_text.tex`: verificada con el decode 8bpp correcto; ya está en inglés
       (`C:COMPLETE COMPLETE`), no requiere edición.
 - [x] `chXX_01.tex`/`chXX_02.tex` y `tut_U*.tex`: verificadas como retratos/arte sin texto.
 - [ ] `spotname01.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas empaquetado con etiquetas de stats
       (`タイリョク`/`コウゲキ`/`ボウギョ`/`ヒッサツ`/`アクティブ`), iconos, `LEVEL UP`, nombres de
-      lugares y menús; requiere mapear rectángulos de fragmentos antes de traducir.
+      lugares y menús; `spotname01.spr3d` da 185 rects únicos listos para mapear y traducir.
 - [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): mapa/fondo con listas de nombres de zonas en
-      japonés; requiere mapear fragmentos antes de traducir.
+      japonés; `story_map0.spr3d` da 123 rects únicos para traducir.
 - [ ] `name_font_3d.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas de glifos japonés para nombres 3D;
       revisar cómo lo usa el juego antes de tocar (no es texto plano editable).
-- [ ] `mes_scan.tex` (4bpp 256x256): formato resuelto (16 filas de 16px; fragmentos en fuente
-      NFTR 12px y `card_font` 8px + gráficos a la derecha en algunas filas). OCR japones por
-      línea en `out/`/scratch: pendiente traducir fragmento por fragmento (el atlas empaqueta
-      frases parciales que el juego compone).
 - [x] Reinsertar las texturas y validar el roundtrip ADD/LZS (patches de fuente + button3D,
       mes_trade, menu_card, err_connect, menu_card2, select3D; ROM reconstruida con
       0 missing/overflows).
@@ -104,7 +106,7 @@
       `ZOOM IN`, `ZOOM OUT`, `SELECT UP/DOWN`, `MENU MODE CONTROLS VIEWER`.
 - [ ] `ver_title.scr` + `ver1..9_title.char`: pantallas de título de versión con logos que incluyen
       arte japonés (`仮面ライダーバトル ガンバライド`); requieren redibujar/reemplazar el logo.
-- [ ] Traducir las texturas `.tex` restantes (además de `mmenu_under0`, `mes_scan`, `spotname01`,
+- [ ] Traducir las texturas `.tex` restantes (además de `mmenu_under0`, `spotname01`,
       `story_map0`, `name_font_3d`, revisar `fk_tuto*` `tut_U*.tex` ya verificados como arte).
 - [ ] Pasada visual por pantalla en emulador con capturas (melonDS no instalado).
 

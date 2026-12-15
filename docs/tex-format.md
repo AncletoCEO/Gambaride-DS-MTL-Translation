@@ -96,9 +96,15 @@ The API lives in `tools/nds_translate/tex.py`:
 - `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): map/background with Japanese area-name lists;
   needs per-fragment mapping. `name_font_3d.tex` (`adv_cmn0.paz`) is a Japanese 3D name glyph
   atlas, not plain editable text.
-- `mes_scan.tex`: decoded as 256x256 4bpp (16 rows of 16px, mixed 12px NFTR fragments and
-  8px `card_font` fragments, plus some right-side graphics). Translation pending; the atlas
-  packs partial phrases that the game composes, so it needs fragment-by-fragment rectangles.
+- `mes_scan.tex`: decoded as 256x256 4bpp and translated using the UV rectangles from
+  `mes_scan.spr3d` (51 unique rects; text fragments rewritten in place, graphics preserved).
+- `.spr3d` sprite sheets (next to UI atlases): magic `spr\0`, `u32 count` at `0x0C`, `u32 table
+  offset` at `0x10` (usually `0x18`), then `count` u32 record offsets and a `0xFFFFFFFF` sentinel.
+  Each record starts with `u32 quad_count, u32 data_ptr` (usually record+8); each quad is 20
+  bytes: `u16 flags_a, u16 flags_b, s16 x, s16 y, s16 w, s16 h, u16 u, u16 v, u16 tw, u16 th`.
+  The source rectangle in the atlas is `(u, v, abs(w), abs(h))`, while `(x, y)` is the display
+  offset. This gives exact fragment rectangles for `mes_scan.tex`, `mmenu_under0.tex`,
+  `spotname01.tex`, `story_map0.tex`, `CF_scanUP01.tex`, etc.
 - Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
   geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
   second color block still missing).

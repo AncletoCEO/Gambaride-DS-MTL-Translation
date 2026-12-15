@@ -90,6 +90,62 @@ PHOTO_UP_LINES: list[tuple[int, int, int, int, int, int, tuple[str, int, int, in
     (0, 98, 228, 14, 0, 15, ("MENU MODE CONTROLS VIEWER", 2, 96, 222)),
 ]
 
+# (u, v, width, height, text, prefer_pil) from mes_scan.spr3d unique rects.
+MES_SCAN_RECTS: list[tuple[int, int, int, int, str, bool]] = [
+    (0, 0, 64, 16, "SCAN", False),
+    (64, 0, 32, 16, "NOW!", False),
+    (96, 0, 40, 16, "MODE", False),
+    (160, 0, 96, 16, "COMPLETE FORM", False),
+    (0, 16, 56, 16, "FRONT", False),
+    (56, 16, 48, 16, "REAR", False),
+    (104, 16, 64, 16, "KAMEN RIDER", False),
+    (168, 16, 64, 16, "DECADE", False),
+    (0, 32, 72, 16, "USE KAMEN RIDE", False),
+    (80, 32, 32, 16, "NOW!", False),
+    (112, 32, 128, 16, "KAMEN RIDER W'S", False),
+    (112, 32, 112, 16, "KAMEN RIDER W", False),
+    (0, 48, 88, 16, "HERO CARD", False),
+    (88, 48, 104, 16, "SPECIAL CARD", False),
+    (192, 48, 56, 16, "MORE", False),
+    (0, 64, 16, 16, "", False),
+    (16, 64, 56, 16, "SCAN", False),
+    (72, 64, 72, 16, "IT NOW!!", False),
+    (144, 64, 56, 16, "NOW?", False),
+    (200, 64, 40, 16, "NOW", False),
+    (240, 64, 16, 16, "AS", False),
+    (64, 80, 72, 16, "CARD!", False),
+    (136, 80, 120, 16, "COMPLETE SCAN", False),
+    (64, 96, 56, 16, "CARD", False),
+    (120, 96, 32, 16, "", False),
+    (192, 96, 32, 16, "THIS", False),
+    (224, 96, 16, 16, "IS", False),
+    (0, 112, 80, 16, "THIS CARD IS", False),
+    (80, 112, 72, 16, "MISMATCH!", False),
+    (152, 112, 88, 16, "MEMORY CHANGE", False),
+    (0, 128, 144, 16, "ALREADY SCANNED!", False),
+    (144, 128, 72, 16, "DENIED!", False),
+    (0, 144, 88, 16, "DONE!", False),
+    (88, 144, 120, 16, "CAN'T USE NOW!", False),
+    (0, 160, 192, 16, "SET TO COMPLETE FORM", False),
+    (192, 160, 64, 24, "SCAN", True),
+    (0, 176, 128, 16, "USE THIS CARD?", False),
+    (128, 176, 64, 16, "FIGHT!", False),
+    (200, 184, 56, 24, "COMPLETE", True),
+    (0, 192, 80, 16, "BINDER", False),
+    (80, 192, 120, 16, "NEEDS MORE CARDS!", False),
+    (0, 208, 72, 16, "IF YOU SKIP", False),
+    (72, 208, 24, 16, "W", False),
+    (224, 208, 32, 24, "!", True),
+    (0, 224, 120, 16, "CARD NOT SCANNED", False),
+    (120, 224, 76, 16, "AUTO CARD", False),
+    (0, 240, 112, 16, "W CYCLONE JOKER", False),
+    (112, 240, 88, 16, "FIGHT!", False),
+    # Unreferenced text leftovers still present in the atlas sheet.
+    (208, 144, 48, 16, "DECADE", False),
+    (96, 208, 104, 16, "W CYCLONE JOKER", False),
+]
+
+
 # (x, y, width, height, bg, color, (text, tx, ty, max_width, max_height, prefer_pil))
 CF_SCANUP01_LINES: list[
     tuple[int, int, int, int, int, int, tuple[str, int, int, int, int, bool]]
@@ -262,6 +318,31 @@ def edit_photo_up_char(data: bytes, font) -> bytes:
     return replace_pixels(data, bytes(pixels), image=texture)
 
 
+def edit_mes_scan(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        for u, v, width, height, text, prefer_pil in MES_SCAN_RECTS:
+            fill_rect(pixels, texture, u, v, width, height, 0)
+            if not text:
+                continue
+            if prefer_pil:
+                _stamp_fitted(
+                    pixels,
+                    texture,
+                    font,
+                    text,
+                    u,
+                    v,
+                    width,
+                    15,
+                    max_height=max(8, height - 2),
+                    prefer_pil=True,
+                )
+            else:
+                _stamp_fitted(pixels, texture, font, text, u, v - 1, width, 15)
+
+    return _edit_4bpp_texture(data, 256, draw)
+
+
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
@@ -304,6 +385,8 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("CF_scanUP01.tex", edit_cf_scanup01, nitro))
         if "photo_UP.char" in members:
             targets.append(("photo_UP.char", edit_photo_up_char, nitro))
+        if "mes_scan.tex" in members:
+            targets.append(("mes_scan.tex", edit_mes_scan, nitro))
         for member, editor, editor_font in targets:
             original = read_member(add_data, member)
             edited = editor(original, editor_font)
