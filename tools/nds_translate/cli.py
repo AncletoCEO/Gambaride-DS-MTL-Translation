@@ -565,6 +565,8 @@ def cmd_ganbaride_scr_dump(args: argparse.Namespace) -> int:
             if not name.endswith(".scr"):
                 continue
             char_name = name[:-4] + ".char"
+            if char_name not in members and "tut_font0.char" in members:
+                char_name = "tut_font0.char"
             if char_name not in members:
                 continue
             try:

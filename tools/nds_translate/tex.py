@@ -87,10 +87,20 @@ def _dimensions(data: bytes | bytearray) -> tuple[int, int, int]:
     palette_size = _u32(data, 24) - HEADER_SIZE
 
     if fmt == CHAR_FORMAT:
+        bpp = 8 if flags == 4 else 4
+        if fmt2 <= 0:
+            raise ValueError("cannot infer char texture dimensions")
+        height = fmt2
+        if flags == 4:
+            width = pixel_size // height if pixel_size % height == 0 else 0
+        else:
+            width = tiles_w * 8
+        if width and width * height * bpp // 8 == pixel_size and (width * height * bpp) % 8 == 0:
+            return width, height, bpp
         for width in (tiles_w * 8, tiles_w):
-            height = fmt2
-            if width and height and width * height * 4 // 8 == pixel_size:
-                return width, height, 4
+            for candidate in (4, 8):
+                if width * height * candidate // 8 == pixel_size:
+                    return width, height, candidate
         raise ValueError("cannot infer char texture dimensions")
 
     # Banked 4bpp UI textures (16-colour palette banks, 512-byte palette)
@@ -166,6 +176,32 @@ def _untile4(data: bytes, width: int, height: int) -> bytes:
                         output[target] = (output[target] & 0x0F) | (value << 4)
                     else:
                         output[target] = (output[target] & 0xF0) | value
+    return bytes(output)
+
+
+def _untile8(data: bytes, width: int, height: int) -> bytes:
+    output = bytearray(width * height)
+    tiles_w = width // 8
+    for ty in range(height // 8):
+        for tx in range(tiles_w):
+            base = (ty * tiles_w + tx) * 64
+            for y in range(8):
+                src = base + y * 8
+                dst = (ty * 8 + y) * width + tx * 8
+                output[dst : dst + 8] = data[src : src + 8]
+    return bytes(output)
+
+
+def _tile8(data: bytes, width: int, height: int) -> bytes:
+    output = bytearray(width * height)
+    tiles_w = width // 8
+    for ty in range(height // 8):
+        for tx in range(tiles_w):
+            base = (ty * tiles_w + tx) * 64
+            for y in range(8):
+                src = (ty * 8 + y) * width + tx * 8
+                dst = base + y * 8
+                output[dst : dst + 8] = data[src : src + 8]
     return bytes(output)
 
 
@@ -254,8 +290,11 @@ def parse(data: bytes | bytearray) -> TextureImage:
         raise ValueError("pixel block outside the texture")
     pixels = bytes(data[pixel_offset : pixel_offset + pixel_size])
     tiled = fmt == CHAR_FORMAT
-    if tiled and bpp == 4:
-        pixels = _untile4(pixels, width, height)
+    if tiled:
+        if bpp == 4:
+            pixels = _untile4(pixels, width, height)
+        elif bpp == 8:
+            pixels = _untile8(pixels, width, height)
     return TextureImage(
         width=width,
         height=height,
@@ -303,7 +342,10 @@ def replace_pixels(
             f"pixel block must keep its size ({len(image.pixels)}); got {len(pixels)}"
         )
     output = bytearray(data)
-    stored = _tile4(pixels, image.width, image.height) if image.tiled else pixels
+    if image.tiled:
+        stored = _tile4(pixels, image.width, image.height) if image.bpp == 4 else _tile8(pixels, image.width, image.height)
+    else:
+        stored = pixels
     output[image.pixel_offset : image.pixel_offset + len(stored)] = stored
     return bytes(output)
 

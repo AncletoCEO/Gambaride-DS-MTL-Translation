@@ -98,17 +98,22 @@ The API lives in `tools/nds_translate/tex.py`:
   `fmt=6`, pixel data at offset 48. Glyph grid is 32 columns x 8 rows of 8x16 cells with a 2px
   top offset; row 2 cols 16-25 are `0-9`, row 6 cols 0-25 are `A-Z`. It is a full Japanese
   kana/kanji atlas (256 cells); exposed as `SmallFont` in `tools/nds_translate/font.py`.
-- `.char` fonts (`key.char`, `vs_font.char`, `tut_font0.char`, `fonts_CHR.char`): 256x256 4bpp
-  with 16x16 glyph cells laid out in a 16x16 grid (256 glyphs).
-- `.char` (`fmt=256`): 4bpp, 8x8 tiled raster, palette first. Dimensions: `width = field_0x10 * 8`,
-  `height = u16 @0x0A`; `parse()` untiles the pixels so the rest of the API stays linear, and
-  `replace_pixels()` re-tiles on write. Verified on `key.char` (256x256 keyboard/font atlas with
-  kana, ASCII upper/lowercase, digits and symbols).
+- `.char` fonts (`key.char`, `vs_font.char`, `tut_font0.char`, `fonts_CHR.char`): 4bpp tiled
+  atlases; `tut_font0.char` (256x256) stores 16x16 glyph cells as 3 strips of 5 columns x 16 rows
+  (hiragana, katakana, ASCII digits/uppercase/punctuation).
+- `.char` (`fmt=256`, tiled 8x8): `parse()` now supports both variants. `flags=3` assets are
+  **4bpp tiled** (`width = field_0x10 * 8`, `height = field_0x0A`, e.g. `key.char` 256x256,
+  `photo_bg.char` 256x128); `flags=4` assets are **8bpp tiled** (`width = pixel_size / height`,
+  `height = field_0x0A`, e.g. `mmenu_upper0.char` 256x256, `menu_back1.char` 256x192). The
+  earlier 4bpp-only decode made 8bpp `.scr` screens render as noise. `_untile8`/`_tile8` handle
+  the 8bpp tiling and `replace_pixels()` re-tiles 8bpp CHR assets.
 - `.scr`: 32x32 tilemap (32-byte header + 1,024 u16 entries; 2,080 bytes). Entry bits: `0-9`
   tile index, `10` hflip, `11` vflip, `12-15` palette bank (16 colors per bank from the `.char`
-  palette). `tools/nds_translate/scr.py` parses and renders it with the paired `.char`. Verified
-  on `yttl0.paz/key_bg.scr` (keyboard background); `menu_back1.scr` still renders noisy with the
-  current tileset pairing (needs its own `.char`/tile-base mapping).
+  palette). Verified on `menu_back1.scr`, `mmenu_upper0.scr` (backgrounds) and the tutorial
+  screens. Tutorial archives use `tut_font0.char` as tileset: glyphs are 16x16 cells built from
+  a 2x2 block of 8x8 tiles; the atlas has 3 strips of 5 columns (hiragana, katakana, ASCII
+  digits/uppercase/punctuation). `tutorial_edit.py` rewrites the 10 lines x 15 cells text area
+  using the ASCII glyph indices (spaces use background tiles 991/990/1023/1022).
 
 Note: `menu_card.tex` is a **word atlas** (カード, へんしゅう, こうかん, せんたく, けってい, とろく,
 はずす, …) that the game composes on screen. Translating it means redrawing each word cell.

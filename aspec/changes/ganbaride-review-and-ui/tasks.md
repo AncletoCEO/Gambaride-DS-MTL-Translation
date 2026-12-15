@@ -88,10 +88,20 @@
       mes_trade, menu_card, err_connect, menu_card2, select3D; ROM reconstruida con
       0 missing/overflows).
 - [x] Renderizar el catálogo de pantallas `.scr` + `.char` con `ganbaride-scr-dump` (13 pantallas
-      en `out/ui-scr`); el resto se omite hasta resolver sus dimensiones/paleta.
-- [ ] Traducir las pantallas `.scr` con texto y las texturas `.tex` restantes (además de
-      `menu_card2`/`mes_scan`, revisar `CF_scanUP01`, `CF_text`, `spotname01`, `name_font_3d`,
-      `chXX_01`, `story_map0` y tutoriales `fk_tuto*`).
+      en `out/ui-scr`); corregido el decode: los `.char` con `flags=4` son **8bpp tiled 256xN**
+      (antes se leían como 4bpp 512 de ancho y todas las pantallas salían con ruido). Ahora
+      `menu_back1` muestra el logo de Ganbaride y `mmenu_upper0` el fondo morado; los tutoriales
+      se renderizan con `tut_font0.char`.
+- [x] Traducir las 26 pantallas de tutorial (`fk_tuto*/tut_D00..D62`, sin `tut_Dbg`) mediante
+      `tools/nds_translate/tutorial_edit.py`: se reescribe el tilemap 32x32 usando los glifos ASCII
+      del atlas `tut_font0.char` (15 columnas x 10 filas de glifos 16x16; números en banco 2 rosa,
+      resto blanco). Texto inglés en mayúsculas por el set de glifos del juego.
+- [ ] Revisar las pantallas `.scr` sin `.char` homónimo: variantes `story_scr1..11` (usan
+      `story_scr0.char`), `yttl1/story_scr3..9`, `ver_title.scr` (`ver1..9_title.char`),
+      `photo_rider.scr` (`photo_UP.char`), `logo_scr.scr` y `blank.scr`; confirmar cuáles tienen
+      texto y mapear su tileset.
+- [ ] Traducir las texturas `.tex` restantes (además de `mmenu_under0`, `mes_scan`, `spotname01`,
+      `story_map0`, `name_font_3d`, revisar `fk_tuto*` `tut_U*.tex` ya verificados como arte).
 - [ ] Pasada visual por pantalla en emulador con capturas (melonDS no instalado).
 
 ## Fase 3 — QA y cierre

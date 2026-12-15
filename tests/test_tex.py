@@ -80,6 +80,28 @@ def test_char_texture_is_tiled_and_roundtrips():
     assert replace_pixels(data, texture.pixels) == data
 
 
+def test_char_texture_flags4_is_8bpp_tiled_and_roundtrips():
+    palette = _palette(256)
+    pixels = bytes((index * 13) % 256 for index in range(256 * 192))
+    header = bytearray(
+        _header(
+            fmt=256,
+            tiles_w=512,
+            tiles_h=1,
+            palette_end=40 + len(palette),
+            pixel_size=len(pixels),
+        )
+    )
+    struct.pack_into("<H", header, 6, 4)
+    struct.pack_into("<H", header, 10, 192)
+    data = bytes(header) + palette + pixels
+    texture = parse(data)
+
+    assert (texture.width, texture.height, texture.bpp) == (256, 192, 8)
+    assert texture.tiled is True
+    assert replace_pixels(data, texture.pixels) == data
+
+
 def test_index_packing_4bpp():
     palette = _palette(16)
     pixels = bytes([0x12, 0x34]) + bytes(2046)

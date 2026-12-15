@@ -10,6 +10,8 @@ from .paz.add import read_member
 from .paz.ganbaride import iter_paz_archives
 from .rom import Rom
 from .tex import fill_rect, parse, parse_4bpp, replace_pixels, set_index
+from .tutorial_edit import SCREEN_LINES as TUTORIAL_SCREENS
+from .tutorial_edit import edit_tutorial_scr
 
 # (x, y, width, height, English text) on ycard.paz/menu_card.tex
 MENU_CARD_LABELS: list[tuple[int, int, int, int, str]] = [
@@ -282,6 +284,20 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
         for member, editor, editor_font in targets:
             original = read_member(add_data, member)
             edited = editor(original, editor_font)
+            diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
+            patches.append(
+                {
+                    "paz": rom_file.name,
+                    "file_id": rom_file.id,
+                    "member": member,
+                    "bytes": diff,
+                }
+            )
+        for member in sorted(members):
+            if member not in TUTORIAL_SCREENS:
+                continue
+            original = read_member(add_data, member)
+            edited = edit_tutorial_scr(original, member)
             diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
             patches.append(
                 {
