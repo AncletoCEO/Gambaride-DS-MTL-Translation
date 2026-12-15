@@ -78,6 +78,18 @@ SELECT3D_LINES: list[tuple[int, int, int, int, int, int, tuple[str, int, int]]] 
     (0, 97, 130, 14, 0, 15, ("Not enough GP!", 2, 126)),
 ]
 
+PHOTO_UP_LINES: list[tuple[int, int, int, int, int, int, tuple[str, int, int, int]]] = [
+    (0, 32, 94, 15, 0, 15, ("MODEL VIEWER", 2, 30, 89)),
+    (112, 34, 93, 12, 0, 15, ("SWITCH MOTION", 114, 32, 89)),
+    (208, 34, 44, 12, 0, 15, ("ROTATE", 210, 32, 40)),
+    (88, 50, 33, 12, 0, 15, ("BACK", 90, 48, 29)),
+    (128, 50, 74, 12, 0, 15, ("VIEW RIDER", 130, 48, 70)),
+    (88, 66, 52, 12, 0, 15, ("ZOOM IN", 90, 64, 48)),
+    (144, 66, 62, 12, 0, 15, ("ZOOM OUT", 146, 64, 58)),
+    (48, 82, 124, 13, 0, 15, ("SELECT UP/DOWN", 50, 80, 120)),
+    (0, 98, 228, 14, 0, 15, ("MENU MODE CONTROLS VIEWER", 2, 96, 222)),
+]
+
 # (x, y, width, height, bg, color, (text, tx, ty, max_width, max_height, prefer_pil))
 CF_SCANUP01_LINES: list[
     tuple[int, int, int, int, int, int, tuple[str, int, int, int, int, bool]]
@@ -241,6 +253,15 @@ def edit_cf_scanup01(data: bytes, font) -> bytes:
     return _edit_4bpp_texture(data, 256, draw)
 
 
+def edit_photo_up_char(data: bytes, font) -> bytes:
+    texture = parse(data)
+    pixels = bytearray(texture.pixels)
+    for x, y, width, height, bg, color, (text, tx, ty, max_width) in PHOTO_UP_LINES:
+        fill_rect(pixels, texture, x, y, width, height, bg)
+        _stamp_fitted(pixels, texture, font, text, tx, ty, max_width, color)
+    return replace_pixels(data, bytes(pixels), image=texture)
+
+
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
@@ -281,6 +302,8 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("select3D.tex", edit_select3d, nitro))
         if "CF_scanUP01.tex" in members:
             targets.append(("CF_scanUP01.tex", edit_cf_scanup01, nitro))
+        if "photo_UP.char" in members:
+            targets.append(("photo_UP.char", edit_photo_up_char, nitro))
         for member, editor, editor_font in targets:
             original = read_member(add_data, member)
             edited = editor(original, editor_font)

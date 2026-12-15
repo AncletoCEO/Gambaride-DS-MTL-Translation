@@ -96,10 +96,14 @@
       `tools/nds_translate/tutorial_edit.py`: se reescribe el tilemap 32x32 usando los glifos ASCII
       del atlas `tut_font0.char` (15 columnas x 10 filas de glifos 16x16; números en banco 2 rosa,
       resto blanco). Texto inglés en mayúsculas por el set de glifos del juego.
-- [ ] Revisar las pantallas `.scr` sin `.char` homónimo: variantes `story_scr1..11` (usan
-      `story_scr0.char`), `yttl1/story_scr3..9`, `ver_title.scr` (`ver1..9_title.char`),
-      `photo_rider.scr` (`photo_UP.char`), `logo_scr.scr` y `blank.scr`; confirmar cuáles tienen
-      texto y mapear su tileset.
+- [x] Revisar las pantallas `.scr` sin `.char` homónimo: `story_scr*` (adv_cmn/yttl1) son fondos
+      de cuadro de diálogo sin texto; `blank.scr` está vacío; `logo_scr.scr` muestra logos de
+      Bandai/Natsume ya en inglés; `photo_rider.scr` es la pantalla de instrucciones del Model
+      Viewer y se tradujo editando la textura completa `photo_UP.char` (4bpp tiled 256x256) con
+      `edit_photo_up_char`: `MODEL VIEWER`, `SWITCH MOTION`, `ROTATE`, `BACK`, `VIEW RIDER`,
+      `ZOOM IN`, `ZOOM OUT`, `SELECT UP/DOWN`, `MENU MODE CONTROLS VIEWER`.
+- [ ] `ver_title.scr` + `ver1..9_title.char`: pantallas de título de versión con logos que incluyen
+      arte japonés (`仮面ライダーバトル ガンバライド`); requieren redibujar/reemplazar el logo.
 - [ ] Traducir las texturas `.tex` restantes (además de `mmenu_under0`, `mes_scan`, `spotname01`,
       `story_map0`, `name_font_3d`, revisar `fk_tuto*` `tut_U*.tex` ya verificados como arte).
 - [ ] Pasada visual por pantalla en emulador con capturas (melonDS no instalado).

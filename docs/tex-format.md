@@ -83,6 +83,14 @@ The API lives in `tools/nds_translate/tex.py`:
   graphics are untouched.
 - `CF_text.tex` (8bpp 512x16) already contains English (`C:COMPLETE COMPLETE`), so it is not
   modified. `chXX_01.tex`/`chXX_02.tex` and `tut_U*.tex` are portrait/art textures with no text.
+- `pictwatch.paz/photo_UP.char` is a 4bpp tiled 256x256 full-screen bitmap for
+  `photo_rider.scr` (Model Viewer controls), not a tileset; `edit_photo_up_char()` clears the
+  Japanese label boxes and redraws them with `fonts.NFTR` (`MODEL VIEWER`, `SWITCH MOTION`,
+  `ROTATE`, `BACK`, `VIEW RIDER`, `ZOOM IN/OUT`, `SELECT UP/DOWN`, `MENU MODE CONTROLS VIEWER`).
+- Other `.scr` without a matching `.char`: `story_scr*` are plain dialogue-box backgrounds,
+  `blank.scr` is empty, `logo_scr.scr` renders Bandai/Natsume logos already in English, and
+  `ver_title.scr` (`ver1..9_title.char`) shows version title logos with baked Japanese artwork
+  (still pending).
 - `spotname01.tex` (`adv_cmn0.paz`, 4bpp 256x256): packed atlas with stat labels, icons,
   `LEVEL UP`, place names and menu words; needs per-fragment rectangle mapping.
 - `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): map/background with Japanese area-name lists;
