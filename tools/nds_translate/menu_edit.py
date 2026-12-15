@@ -34,6 +34,12 @@ MENU_CARD_LABELS: list[tuple[int, int, int, int, str]] = [
 ]
 
 
+BUTTON3D_LINES: list[tuple[int, int, int, int, str]] = [
+    (0, 96, 256, 16, "Choose your card, read the"),
+    (0, 112, 256, 16, "enemy team, and win the battle!"),
+]
+
+
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
@@ -43,25 +49,38 @@ def edit_menu_card(data: bytes, font) -> bytes:
     return replace_pixels(data, bytes(pixels))
 
 
+def edit_button3d(data: bytes, font) -> bytes:
+    texture = parse(data)
+    pixels = bytearray(texture.pixels)
+    for x, y, width, height, text in BUTTON3D_LINES:
+        fill_rect(pixels, texture, x, y, width, height, 0)
+        stamp_text(pixels, texture, font, text, (texture.width - len(text) * 8) // 2, y, 15)
+    return replace_pixels(data, bytes(pixels))
+
+
 def build_texture_patches(rom: Rom) -> dict[str, object]:
     from .fontpatch import build_font_patches
 
     font = load_font(rom)
     patches: list[dict[str, object]] = list(build_font_patches(rom))
     for rom_file, add_data, members in iter_paz_archives(rom):
-        if "menu_card.tex" not in members:
-            continue
-        original = read_member(add_data, "menu_card.tex")
-        edited = edit_menu_card(original, font)
-        diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
-        patches.append(
-            {
-                "paz": rom_file.name,
-                "file_id": rom_file.id,
-                "member": "menu_card.tex",
-                "bytes": diff,
-            }
-        )
+        targets = []
+        if "menu_card.tex" in members:
+            targets.append(("menu_card.tex", edit_menu_card))
+        if "button3D.tex" in members:
+            targets.append(("button3D.tex", edit_button3d))
+        for member, editor in targets:
+            original = read_member(add_data, member)
+            edited = editor(original, font)
+            diff = [[index, value] for index, value in enumerate(edited) if value != original[index]]
+            patches.append(
+                {
+                    "paz": rom_file.name,
+                    "file_id": rom_file.id,
+                    "member": member,
+                    "bytes": diff,
+                }
+            )
     return {"schema": 1, "patches": patches}
 
 

@@ -26,7 +26,8 @@
       parcheados; patch en `data/ganbaride/texture-patches.json`).
 - [ ] Traducir las etiquetas restantes de `menu_card.tex` (ジャンボカード, しんちゃく, おくる,
       こうかん, はずす, けってい, とろく, カードビュワー y filas de fuente chica).
-- [ ] Traducir las pantallas de instrucciones (`button3D.tex`, `info_back.tex`).
+- [x] Traducir `button3D.tex` (ambas copias en `fk_gm_m2d1/2.paz`) con 2 líneas de 16px centradas.
+- [ ] Traducir `info_back.tex` (sin texto visible en la textura: solo fondo).
 - [ ] Traducir `mes_scan.tex`, `mes_trade.tex` y `err_connect.tex`.
 - [x] Reinsertar la textura y validar el roundtrip ADD/LZS (5.635 bytes verificados en la ROM
       final).
