@@ -68,6 +68,10 @@ python -m tools.nds_translate ganbaride-inject `
 # UI assets (tex\0) -> PNG + catalog
 python -m tools.nds_translate ganbaride-tex-dump "<rom>.nds" `
   --out out/ui-atlas --catalog-md docs/ui-catalog.md
+
+# Rebuild translated UI texture patches
+python -m tools.nds_translate ganbaride-menu-build "<rom>.nds" `
+  --out data/ganbaride/texture-patches.json
 ```
 
 ## Outputs
@@ -77,8 +81,8 @@ python -m tools.nds_translate ganbaride-tex-dump "<rom>.nds" `
 | Full text (cards + story) | **100%** — 13,652 unique / 50,420 copies |
 | Final ROM | `out/ganbaride-full/ganbaride.en.nds` (134,217,728 bytes) |
 | Release script | `translate.py` (stdlib, no dependencies) |
-| Bundled data | `data/ganbaride/patches.json` + `translations.jsonl` |
-| Menus | `tex\0` textures; redraw pending (see `docs/tex-format.md`) |
+| Bundled data | `data/ganbaride/patches.json` + `translations.jsonl` + `texture-patches.json` |
+| Menus | translated (`tex\0` / `.char` / `.scr` patches; see `docs/texture-report.md`) |
 
 The "complete" ROM delivered earlier only patched `CardComment.bin`, `RiderName.bin` and
 `adv_fixed.bin`; that is why menus and story were still in Japanese.

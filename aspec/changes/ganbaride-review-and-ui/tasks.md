@@ -155,9 +155,10 @@
 
 ## Fase 3 — QA y cierre
 
-- [ ] Reporte de cobertura y de bytes por textura (la cobertura de strings está 100%, falta bytes
-      por textura).
+- [x] Reporte de cobertura y de bytes por textura (la cobertura de strings está 100%; reporte de
+      73 patches / 428,076 bytes en `docs/texture-report.md`).
 - [ ] Checklist de emulador: data select, menú principal, card binder, card viewer, instrucciones,
       prólogo y dos escenas.
-- [ ] Actualizar `README.md`, `docs/per-game-notes.md` y `docs/workflow.md`.
+- [x] Actualizar `README.md`, `docs/per-game-notes.md` y `docs/workflow.md` con el estado de
+      texturas, teclado, reporte de bytes y comandos de build.
 - [ ] Commit y push; archivar el change cuando el usuario valide.

@@ -94,9 +94,12 @@
     cells) and `adv_font.tex` is the matching 256x256 8bpp atlas. `tools/nds_translate/font.py`
     loads the font and renders text with the game's own glyphs, so UI textures can be redrawn in
     English with the original look.
-- Menus/UI: graphics. `menu_card.tex` is a **word atlas** (カード, へんしゅう, こうかん, せんたく,
-  けってい, …) that the game composes on screen. Translating it means redrawing each cell; still
-  pending, same as `.char`/`.scr`.
+- Menus/UI: graphics. `tex\0` atlases, `.char` tilemaps and `.spr3d` layouts are translated by
+  the byte patches in `data/ganbaride/texture-patches.json` (see `docs/texture-report.md`,
+  `docs/tex-format.md`). This covers the word atlases, stat/help labels, keyboard command row,
+  26 tutorial screens, nine version title cards, photo/model-viewer controls, and the sprite-table
+  fixes for overlapping `mes_trade` / `story_map0` / `spotname01` composites. Remaining are
+  decorative microtext lines and the manual emulator checklist.
 
 ## Known limitations
 

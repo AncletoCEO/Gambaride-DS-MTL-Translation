@@ -26,8 +26,11 @@ without writing output.
   `adt_*` story scripts). Verified by re-extracting the final ROM: **0 Japanese records remain**.
 - **Translation**: machine-assisted draft with glossary and byte-budget fitting. An editorial pass
   is recommended for tone and fragments.
-- **Menus/UI**: rendered as graphics (`tex\0`). The decoder and catalog live in
-  `docs/tex-format.md` and `docs/ui-catalog.md`; the visual menu translation is still pending.
+- **Menus/UI**: rendered as graphics (`tex\0` / `.char` / `.scr`). The decoder and catalog live in
+  `docs/tex-format.md` and `docs/ui-catalog.md`; translated label atlases, tutorial screens,
+  version cards, keyboard commands and sprite-table fixes are listed with byte counts in
+  `docs/texture-report.md` (73 patches, 428,076 changed bytes). Remaining items are decorative
+  microtext and the manual emulator visual pass.
 - **Story font**: the story renderer only maps the characters listed in `adv_font.bin`
   (full-width Latin, digits, kana and a limited kanji set). ASCII text renders as squares; the
   encoder must emit supported full-width characters. See `docs/ganbaride-adt.md`.
@@ -38,6 +41,8 @@ without writing output.
 ## Data
 
 - `data/ganbaride/patches.json`: patch table (file, member, offset, byte budget).
+- `data/ganbaride/texture-patches.json`: byte diffs for translated UI textures, sprite tables,
+  `photo_UP.char`, keyboard command labels, tutorial screens and version title cards.
 - `data/ganbaride/translations.jsonl`: bundled translations keyed by `tm_key`.
 - `data/ganbaride/translations-full.jsonl` and `manifest.json`: development artifacts
   (the manifest with the original Japanese text is gitignored).
