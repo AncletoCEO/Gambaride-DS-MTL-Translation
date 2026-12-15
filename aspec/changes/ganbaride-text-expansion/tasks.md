@@ -35,8 +35,10 @@
       patcher path).
 - [ ] Unit tests with synthetic scripts (same length, longer, shorter, multi-page).
 
-## Phase 2b — Mixed-case font patch
+## Phase 2b — Mixed-case and space glyph
 
+- [x] Fix missing-glyph squares: map `U+3000` to a blank glyph (replace the `乙` slot in
+      `adv_font.bin` and clear its atlas cell in both `adv_cmn0.paz` and `adv_cmn1.paz`).
 - [ ] Inspect `fonts.NFTR` (`CMAP`/glyph sections) to check whether it contains ASCII lowercase
       glyphs; dump `a`–`z` bitmaps and compare with `adv_font.tex` cell style.
 - [ ] If NFTR has no usable lowercase, draw an 8x16 pixel font matching the atlas style.

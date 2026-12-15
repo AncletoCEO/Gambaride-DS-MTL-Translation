@@ -36,8 +36,10 @@ def edit_menu_card(data: bytes, font) -> bytes:
 
 
 def build_texture_patches(rom: Rom) -> dict[str, object]:
+    from .fontpatch import build_font_patches
+
     font = load_font(rom)
-    patches: list[dict[str, object]] = []
+    patches: list[dict[str, object]] = list(build_font_patches(rom))
     for rom_file, add_data, members in iter_paz_archives(rom):
         if "menu_card.tex" not in members:
             continue
