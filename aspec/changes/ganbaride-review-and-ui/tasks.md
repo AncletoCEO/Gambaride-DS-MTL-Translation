@@ -54,7 +54,12 @@
       instrucciones (`Play Match / Buy a Card / Purchase`, `Hard / Normal / Easy / Game`,
       `Difficulty / Set opponent strength!`, `Choose difficulty`). Corrige el parche 8bpp previo.
 - [ ] Traducir `info_back.tex` (sin texto visible en la textura: solo fondo).
-- [x] Traducir `mes_trade.tex` (7 mensajes principales; quedan fragmentos dinámicos y `mes_scan.tex`).
+- [x] Traducir `mes_trade.tex` completo (`ycard.paz`, 4bpp 256x128): las 8 filas de mensajes se
+      reescribieron con `fonts.NFTR` y cadenas compartidas consistentes (`Faves:`/`Card `/
+      `Trade ` prefixes, `ed!`/`ed?` suffix, `card deleted?`, `same card already!`, etc.). Como los
+      sprites originales solapaban prefijos y tenían anchos japoneses, `edit_mes_trade_spr3d`
+      reposiciona las coordenadas `x` de los quads de texto en `mes_trade.spr3d` para centrar cada
+      mensaje inglés y eliminar huecos. Verificado componiendo los 16 records: no queda japonés.
 - [x] Traducir `err_connect.tex` (4bpp 256x64): `One moment...` y
       `Lost connection to opponent!` (fondo inferior índice 8, texto 15).
 - [x] `menu_card2.tex` (4bpp 256x256): traducidas `Card not owned` (y128-143), las etiquetas

@@ -74,15 +74,64 @@ BUTTON3D_LINES: list[tuple[int, int, int, int, str]] = [
     (0, 112, 256, 16, "enemy team, and win the battle!"),
 ]
 
-MES_TRADE_LABELS: list[tuple[int, int, int, int, str]] = [
-    (1, 33, 144, 15, "Use this card?"),
-    (160, 33, 62, 15, "FAVES"),
-    (0, 48, 142, 15, "Waiting for rival"),
-    (153, 48, 49, 15, "Card"),
-    (0, 65, 154, 15, "Trade this card?"),
-    (176, 65, 75, 15, "SENT!"),
-    (1, 80, 249, 15, "Trade done! You own this card!"),
+# mes_trade.tex text rectangles (x, y, width, height) and their replacement strings
+MES_TRADE_TEXTS: list[tuple[tuple[int, int, int], str]] = [
+    # row y=0
+    ((128, 0), "will be sent?"),
+    # row y=16
+    ((128, 16), "FAILED!"),
+    # row y=32 (shared prefix x0..56 with the y=0 'will be sent?' row)
+    ((22, 32), "Card "),
+    ((56, 32), "OK to use?"),
+    ((160, 32), "Faves"),
+    # row y=48
+    ((0, 48), "Waiting for rival..."),
+    ((152, 48), "Cards"),
+    # row y=64
+    ((8, 64), "Trade "),
+    ((48, 64), "this card?"),
+    ((176, 64), "complete!"),
+    # row y=80
+    ((8, 80), "Trade "),
+    ((48, 80), "was "),
+    ((80, 80), "OK!"),
+    ((112, 80), "same card already!"),
+    # row y=96
+    ((2, 96), "Binder"),
+    ((68, 96), ":"),
+    ((76, 96), "add"),
+    ((104, 96), "card?"),
+    ((152, 96), "NOT OK!"),
+    ((224, 96), "ed!"),
+    # row y=112
+    ((72, 112), "ed?"),
+    ((121, 112), " list is"),
+    ((160, 112), " full!"),
 ]
+
+MES_TRADE_RIGHT_TEXTS: list[tuple[int, int, str]] = [
+    (71, 112, "card delet"),
+]
+
+# Record -> ordered text pieces with the blank pixel gap inserted before each piece.
+# Rectangles are matched against the spr3d quads: (u, v, w, h).
+MES_TRADE_LAYOUT: dict[int, list[tuple[tuple[int, int, int, int], int]]] = {
+    1: [((0, 48, 152, 16), 0)],
+    2: [((0, 64, 160, 16), 0)],
+    3: [((0, 80, 112, 16), 0)],
+    4: [((160, 32, 64, 16), 0), ((60, 96, 88, 16), 0)],
+    5: [((160, 32, 64, 16), 0), ((60, 96, 44, 16), 0), ((224, 96, 32, 16), 2)],
+    6: [((160, 32, 64, 16), 0), ((4, 112, 112, 16), 5)],
+    7: [((160, 32, 64, 16), 0), ((0, 112, 72, 16), 5), ((224, 96, 32, 16), 2)],
+    8: [((160, 32, 64, 16), 0), ((120, 112, 120, 16), 5)],
+    9: [((160, 32, 64, 16), 0), ((60, 96, 12, 16), 0), ((112, 80, 144, 16), 5)],
+    10: [((0, 32, 152, 16), 0)],
+    12: [((0, 32, 56, 16), 0), ((128, 0, 104, 16), 5)],
+    13: [((0, 64, 48, 16), 0), ((176, 64, 80, 16), 5)],
+    14: [((0, 80, 48, 16), 0), ((128, 16, 128, 16), 5)],
+    15: [((0, 80, 80, 16), 0), ((152, 96, 72, 16), 5)],
+    16: [((152, 48, 52, 16), 0), ((160, 112, 80, 16), 5)],
+}
 
 # 4bpp banked textures: (line top y, fill x, fill width, bg index, color index, [(text, x, max_width)])
 BUTTON3D_LINES: list[tuple[int, int, int, int, list[tuple[str, int, int]]]] = [
@@ -812,13 +861,97 @@ def edit_menu_card(data: bytes, font, nitro) -> bytes:
     return replace_pixels(data, bytes(pixels))
 
 
-def edit_mes_trade(data: bytes, font) -> bytes:
+def _nitro_ink_bbox(nitro, text: str) -> tuple[int, int]:
+    pen = 0
+    left = None
+    right = 0
+    for char in text:
+        glyph = nitro.glyph(char)
+        if glyph is not None:
+            for row in glyph:
+                for gx, value in enumerate(row):
+                    if value:
+                        if left is None:
+                            left = pen + gx
+                        right = max(right, pen + gx + 1)
+        pen += nitro.advance(char)
+    if left is None:
+        return 0, 0
+    return left, right
+
+
+def edit_mes_trade(data: bytes, nitro) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
-    for x, y, width, height, text in MES_TRADE_LABELS:
-        fill_rect(pixels, texture, x, y, width, height, 0)
-        stamp_text(pixels, texture, font, text, x + 1, y, 15)
+    for y in range(0, 32, 16):
+        fill_rect(pixels, texture, 128, y, 128, 16, 0)
+    for y in range(32, 128, 16):
+        fill_rect(pixels, texture, 0, y, 256, 16, 0)
+    for (x, y), text in MES_TRADE_TEXTS:
+        nitro.stamp(pixels, texture, text, x, y, 15)
+    for right, y, text in MES_TRADE_RIGHT_TEXTS:
+        left, right_edge = _nitro_ink_bbox(nitro, text)
+        start = right - (right_edge - left) - left
+        nitro.stamp(pixels, texture, text, start, y, 15)
     return replace_pixels(data, bytes(pixels))
+
+
+def edit_mes_trade_spr3d(data: bytes, texture_data: bytes) -> bytes:
+    import struct
+
+    texture = parse(texture_data)
+    ink: dict[tuple[int, int, int, int], tuple[int, int]] = {}
+    for record in MES_TRADE_LAYOUT.values():
+        for rect, _gap in record:
+            if rect in ink:
+                continue
+            x, y, width, height = rect
+            left = None
+            right = None
+            for xx in range(x, x + width):
+                if any(texture.index_at(xx, yy) != 0 for yy in range(y, y + height)):
+                    if left is None:
+                        left = xx
+                    right = xx
+            if left is None or right is None:
+                ink[rect] = (0, 0)
+            else:
+                ink[rect] = (left - x, right - x + 1)
+
+    buffer = bytearray(data)
+    count = struct.unpack_from("<I", buffer, 12)[0]
+    table_offset = struct.unpack_from("<I", buffer, 16)[0]
+    offsets = struct.unpack_from(f"<{count}I", buffer, table_offset)
+    for record_index, record in enumerate(offsets):
+        layout = MES_TRADE_LAYOUT.get(record_index)
+        if not layout:
+            continue
+        quad_count, quad_offset = struct.unpack_from("<II", buffer, record)
+        infos = []
+        for index in range(quad_count):
+            start = quad_offset + index * 20
+            fields = struct.unpack_from("<HHhhhhHHHH", buffer, start)
+            _flags_a, _flags_b, _qx, _qy, qw, qh, qu, qv, _tw, _th = fields
+            rect = (qu, qv, abs(qw), abs(qh))
+            infos.append((start, rect))
+        widths = []
+        for rect, _gap in layout:
+            left, right = ink[rect]
+            widths.append(right - left)
+        total = sum(widths) + sum(gap for _rect, gap in layout[1:])
+        cursor = -(total // 2)
+        for slot, (rect, gap) in enumerate(layout):
+            if slot:
+                cursor += gap
+            left, right = ink[rect]
+            if right > left:
+                quad_x = cursor - left
+                for start, quad_rect in infos:
+                    if quad_rect == rect:
+                        struct.pack_into("<h", buffer, start + 4, quad_x)
+                        break
+            cursor += right - left
+    return bytes(buffer)
 
 
 def build_texture_patches(rom: Rom) -> dict[str, object]:
@@ -834,7 +967,27 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
         if "button3D.tex" in members:
             targets.append(("button3D.tex", edit_button3d, nitro))
         if "mes_trade.tex" in members:
-            targets.append(("mes_trade.tex", edit_mes_trade, font))
+            original = read_member(add_data, "mes_trade.tex")
+            edited = edit_mes_trade(original, nitro)
+            patches.append(
+                {
+                    "paz": rom_file.name,
+                    "file_id": rom_file.id,
+                    "member": "mes_trade.tex",
+                    "bytes": [[i, v] for i, v in enumerate(edited) if v != original[i]],
+                }
+            )
+            if "mes_trade.spr3d" in members:
+                original_spr = read_member(add_data, "mes_trade.spr3d")
+                edited_spr = edit_mes_trade_spr3d(original_spr, edited)
+                patches.append(
+                    {
+                        "paz": rom_file.name,
+                        "file_id": rom_file.id,
+                        "member": "mes_trade.spr3d",
+                        "bytes": [[i, v] for i, v in enumerate(edited_spr) if v != original_spr[i]],
+                    }
+                )
         if "err_connect.tex" in members:
             targets.append(("err_connect.tex", edit_err_connect, nitro))
         if "menu_card2.tex" in members:

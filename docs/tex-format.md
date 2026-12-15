@@ -121,6 +121,12 @@ The API lives in `tools/nds_translate/tex.py`:
   rasterised as one 56px strip. The 12px small status labels are redrawn with `fonts.NFTR` using
   the rect's sampled text colour. The unreferenced Japanese strip at (165,172,61x12) is cleared;
   the bottom-left glyph rows (y216–250) are a font/icon strip, not labels, and stay untouched.
+- `mes_trade.tex` (4bpp 256x128, `ycard.paz`) message atlas is fully translated with
+  `fonts.NFTR`. Several sprite rects are nested prefixes/suffixes (e.g. `(0,80,48/80/112)` or
+  `(60,96,12/44/88)`), so the English strings share those physical prefixes (`Faves:`,
+  `card delet` + `ed?`/`ed!`). `edit_mes_trade_spr3d()` patches the `x` field of the text quads in
+  `mes_trade.spr3d` (same 20-byte quad layout as `.spr3d`, x at +4) to center each record's
+  English message and close the gaps left by shorter English text.
 - Window assets with a small palette (`menu_cardwin.tex`, `mes_scanwin.tex`, `card_font.tex`): the
   geometry is inferred correctly but pixel indices exceed the declared palette (palette banks or a
   second color block still missing).
