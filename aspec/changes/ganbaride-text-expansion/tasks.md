@@ -39,15 +39,13 @@
 
 - [x] Fix missing-glyph squares: map `U+3000` to a blank glyph (replace the `乙` slot in
       `adv_font.bin` and clear its atlas cell in both `adv_cmn0.paz` and `adv_cmn1.paz`).
-- [ ] Inspect `fonts.NFTR` (`CMAP`/glyph sections) to check whether it contains ASCII lowercase
-      glyphs; dump `a`–`z` bitmaps and compare with `adv_font.tex` cell style.
-- [ ] If NFTR has no usable lowercase, draw an 8x16 pixel font matching the atlas style.
-- [ ] Pick unused/rare glyph slots in `adv_font.bin` (32x16 grid) and replace them with full-width
-      lowercase `ａ`–`ｚ` (plus any missing punctuation), copying the bitmaps into `adv_font.tex`.
-- [ ] Patch `adv_font.bin` to the new table, rebuild the ADD/LZS, and test in the emulator that
-      `Hello World` renders with real lowercase.
-- [ ] Update `textfmt.to_fullwidth` to map `a`–`z` to `ａ`–`ｚ` instead of uppercasing.
-- [ ] Re-run the story/UI translations preserving original case.
+- [x] Inspect `fonts.NFTR`: it does not use the standard CMAP/CWDH/GLIF layout, so lowercase
+      glyphs were generated with Pillow's bitmap font, scaled/bolded to the 8x16 cell.
+- [x] Pick 26 unused kanji slots in `adv_font.bin` and replace them with full-width lowercase
+      `ａ`–`ｚ`, copying the bitmaps into `adv_font.tex` (both `adv_cmn` copies).
+- [ ] Verify in the emulator that `Hello World` renders with real lowercase.
+- [x] Update `textfmt.to_fullwidth` to map `a`–`z` to `ａ`–`ｚ` instead of uppercasing.
+- [x] Re-run the story translations preserving original case (regenerated from the MT cache).
 
 ## Phase 3 — Translation with real budgets
 

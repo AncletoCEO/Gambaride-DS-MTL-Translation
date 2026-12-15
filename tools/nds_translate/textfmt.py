@@ -53,7 +53,7 @@ def to_fullwidth(text: str) -> str:
         elif "A" <= char <= "Z":
             output.append(chr(0xFF21 + ord(char) - ord("A")))
         elif "a" <= char <= "z":
-            output.append(chr(0xFF21 + ord(char) - ord("a")))
+            output.append(chr(0xFF41 + ord(char) - ord("a")))
         elif "0" <= char <= "9":
             output.append(chr(0xFF10 + ord(char) - ord("0")))
         elif char in _PUNCTUATION:

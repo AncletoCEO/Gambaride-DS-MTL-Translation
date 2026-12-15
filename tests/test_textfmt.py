@@ -2,8 +2,8 @@ from tools.nds_translate.paz.ganbaride import _encode_payload
 from tools.nds_translate.textfmt import FULLWIDTH_SPACE, fit_fullwidth, to_fullwidth
 
 
-def test_to_fullwidth_maps_ascii_and_uppercases():
-    assert to_fullwidth("Hi there!") == "ＨＩ" + FULLWIDTH_SPACE + "ＴＨＥＲＥ！"
+def test_to_fullwidth_maps_ascii_preserving_case():
+    assert to_fullwidth("Hi there!") == "Ｈｉ" + FULLWIDTH_SPACE + "ｔｈｅｒｅ！"
 
 
 def test_to_fullwidth_keeps_existing_fullwidth_text():
@@ -11,7 +11,7 @@ def test_to_fullwidth_keeps_existing_fullwidth_text():
 
 
 def test_to_fullwidth_drops_unsupported_characters():
-    assert to_fullwidth("a_b@c") == "ＡＢＣ"
+    assert to_fullwidth("a_b@c") == "ａｂｃ"
 
 
 def test_fit_fullwidth_respects_byte_budget():
@@ -29,7 +29,7 @@ def test_encode_payload_marker_is_fullwidth_and_same_size():
 
     assert error == ""
     assert len(payload) == 12
-    assert payload.decode("shift_jis").startswith("ＨＥＬＬＯ")
+    assert payload.decode("shift_jis").startswith("Ｈｅｌｌｏ")
 
 
 def test_encode_payload_raw_stays_ascii():
