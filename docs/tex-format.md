@@ -65,16 +65,22 @@ The API lives in `tools/nds_translate/tex.py`:
 - `button3D.tex` (both `fk_gm_m2d1/2.paz` copies) and `err_connect.tex` are fully translated
   (fixing the earlier 8bpp button3D patch): 4 bottom instruction lines and the two error
   messages, rendered with mixed-case English using `fonts.NFTR`.
-- `menu_card2.tex`: labels/help lines at y128-223 are translated (`Card not owned`, `Owned`,
-  `Your Cards`, `Rival's Cards`, and both tips). The top half is digit/art sprites (no Japanese
-  text). Only the tiny stylized label at y240-255 (x154-207) is still pending.
+- `menu_card2.tex`: all Japanese text is translated (`Card not owned`, `Owned`, `Your Cards`,
+  `Rival's Cards`, both tips, and the packed `みる`/`とじる` labels as `View`/`Close`). The top
+  half is digit/art sprites (no Japanese text).
 - `select3D.tex` (`fk_gm_m2d.paz`, 4bpp 256x256): embossed `Freeride Mode` title (y40-54) and
   `Not enough GP!` message (y97-110) translated; background indices 0/1/2 are near-black so the
   flat clear is invisible.
-- `mmenu_under0.tex` (`yttl1.paz`, 8bpp 256x256): dense Japanese main-menu help text over
-  patterned art; needs per-box mapping. `mmenu_under1.tex` has no text.
-- `CF_scanUP01.tex` (`fk_cmpscan.paz`, 4bpp 256x256): Japanese stat/scan labels embedded among
-  card grids/graphics; needs band-by-band rectangle mapping.
+- `mmenu_under0.tex` (`yttl1.paz`, **4bpp 256x512**, 16 palette banks, `pixel_size=65536`):
+  `parse()` now decodes it as 4bpp (previously misread as 8bpp 256x256, which made the image
+  look interlaced). Top half is UI art/icons; bottom half is a packed word/phrase atlas of
+  Japanese menu and system messages in 16px rows (`データせんたく`, `はい`/`いいえ`,
+  `メインメニュー`, `ストーリー`, etc.). Translation needs the per-fragment crop rectangles used
+  by the game. `mmenu_under1.tex` has no text.
+- `CF_scanUP01.tex` (`fk_cmpscan.paz`, 4bpp 256x256): stat labels `Stamina`, `Attack`, `Defense`,
+  `Finisher` and the large title `Complete Scan Mode` are translated. The small `マイナス` label
+  and the packed counter/time tokens `まい`/`あと`/`びょう` are still pending because the game
+  composes them around numbers.
 - `mes_scan.tex`: decoded as 256x256 4bpp (16 rows of 16px, mixed 12px NFTR fragments and
   8px `card_font` fragments, plus some right-side graphics). Translation pending; the atlas
   packs partial phrases that the game composes, so it needs fragment-by-fragment rectangles.

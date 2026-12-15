@@ -50,19 +50,27 @@
 - [x] Traducir `mes_trade.tex` (7 mensajes principales; quedan fragmentos dinámicos y `mes_scan.tex`).
 - [x] Traducir `err_connect.tex` (4bpp 256x64): `One moment...` y
       `Lost connection to opponent!` (fondo inferior índice 8, texto 15).
-- [ ] `menu_card2.tex` (4bpp 256x256): traducidas `Card not owned` (y128-143), las etiquetas
-      derechas `Owned` (y144-159), `Your Cards` (y160-175), `Rival's Cards` (y176-191) y las dos
+- [x] `menu_card2.tex` (4bpp 256x256): traducidas `Card not owned` (y128-143), las etiquetas
+      derechas `Owned` (y144-159), `Your Cards` (y160-175), `Rival's Cards` (y176-191), las dos
       frases de ayuda (`Charge in! Watch your foe! Guard up!` y
-      `Blast the foe! Leave support to me!`, y192-223). La mitad superior son dígitos/arte sin
-      texto japonés. Pendiente: etiqueta pequeña de y240-255 (x154-207), estilizada y sin
-      identificar.
+      `Blast the foe! Leave support to me!`, y192-223) y las etiquetas empaquetadas `みる`/`とじる`
+      de y241-253 (x154-174 y x177-207) como `View`/`Close`. La mitad superior son dígitos/arte sin
+      texto japonés.
 - [x] Traducir `select3D.tex` (4bpp 256x256): título `Freeride Mode` y mensaje `Not enough GP!`
       (mismo estilo embossed del resto; fondo índices 0/1/2 casi negros).
-- [ ] `mmenu_under0.tex` (8bpp 256x256, `yttl1.paz`): contiene texto japonés extenso de ayuda del
-      menú principal sobre arte/patrones; requiere mapear cada caja/fondo antes de traducir.
-      `mmenu_under1.tex` no mostró texto.
-- [ ] `CF_scanUP01.tex` (4bpp 256x256, `fk_cmpscan.paz`): etiquetas japonesas de stats/scan
-      superpuestas a rejillas y gráficos; requiere mapear rectángulos por banda antes de editar.
+- [ ] `mmenu_under0.tex` (`yttl1.paz`): **formato corregido a 4bpp 256x512** con 16 bancos de
+      paleta (antes se decodificaba mal como 8bpp 256x256; corregido en `tex.parse()` + test).
+      Contiene iconos/arte arriba y un atlas de palabras/frases japonés abajo (filas de 16px:
+      `データせんたく`, `さいしょから はじめる`, `はい`, `いいえ`, `メインメニュー`, `カード`,
+      `ストーリー`, `バインダー`, `フリーライド`, `パスワード`, `ひとり`, `ふたり`, `バトル`,
+      `つうしん`, mensajes de guardado/conexión, etc.). Pendiente: mapear los rectángulos de cada
+      fragmento que recorta el juego antes de redibujar en inglés. `mmenu_under1.tex` no mostró
+      texto.
+- [ ] `CF_scanUP01.tex` (4bpp 256x256, `fk_cmpscan.paz`): traducidas las etiquetas principales
+      `Stamina`/`Attack`/`Defense`/`Finisher` (x0-55, filas y20-79) y el título
+      `Complete Scan Mode` (x2-183, y131-148, fuente grande). Pendientes los fragmentos pequeños
+      `マイナス` y los tokens separados `まい`/`あと`/`びょう` (contador/tiempo que el juego compone
+      con números), más los dígitos y gráficos.
 - [ ] `mes_scan.tex` (4bpp 256x256): formato resuelto (16 filas de 16px; fragmentos en fuente
       NFTR 12px y `card_font` 8px + gráficos a la derecha en algunas filas). OCR japones por
       línea en `out/`/scratch: pendiente traducir fragmento por fragmento (el atlas empaqueta

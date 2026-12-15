@@ -103,3 +103,23 @@ def test_parse_4bpp_derives_height_from_pixel_block():
     assert (texture.width, texture.height, texture.bpp) == (256, 32, 4)
     assert texture.pixels == pixels
     assert replace_pixels(data, texture.pixels, image=texture) == data
+
+
+def test_parse_4bpp_tall_atlas():
+    palette = _palette(256)
+    pixels = bytes((index % 16) for index in range(256 * 512 // 2))
+    header = bytearray(
+        _header(
+            fmt=5,
+            tiles_w=32,
+            tiles_h=16,
+            palette_end=40 + len(palette),
+            pixel_size=len(pixels),
+        )
+    )
+    data = bytes(header) + palette + pixels
+
+    texture = parse(data)
+
+    assert (texture.width, texture.height, texture.bpp) == (256, 512, 4)
+    assert texture.pixels == pixels

@@ -94,16 +94,16 @@ def _dimensions(data: bytes | bytearray) -> tuple[int, int, int]:
         raise ValueError("cannot infer char texture dimensions")
 
     # Banked 4bpp UI textures (16-colour palette banks, 512-byte palette)
-    # whose header height field describes a single 128-line frame while the
-    # pixel block holds the full image (e.g. button3D.tex, menu_card2.tex,
-    # mes_scan.tex, err_connect.tex).
+    # whose header height field describes a single frame while the pixel block
+    # holds the full image (e.g. button3D.tex, menu_card2.tex, mes_scan.tex,
+    # err_connect.tex, mmenu_under0.tex).
     if (
         fmt == 5
         and flags == 3
         and tiles_w == 32
         and tiles_h == 16
         and palette_size == 512
-        and 0 < pixel_size <= 32768
+        and pixel_size > 0
         and (pixel_size * 2) % (tiles_w * 8) == 0
     ):
         return tiles_w * 8, pixel_size * 2 // (tiles_w * 8), 4

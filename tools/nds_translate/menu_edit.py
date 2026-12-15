@@ -67,11 +67,24 @@ MENU_CARD2_LINES: list[tuple[int, int, int, int, int, int, tuple[str, int, int]]
     (179, 176, 77, 16, 0, 15, ("Rival's Cards", 181, 73)),
     (0, 192, 256, 16, 0, 15, ("Charge in! Watch your foe! Guard up!", 2, 252)),
     (0, 208, 224, 16, 0, 15, ("Blast the foe! Leave support to me!", 2, 220)),
+    (154, 241, 22, 13, 0, 15, ("View", 154, 21)),
+    (177, 241, 31, 13, 0, 15, ("Close", 177, 30)),
 ]
 
 SELECT3D_LINES: list[tuple[int, int, int, int, int, int, tuple[str, int, int]]] = [
     (0, 40, 130, 15, 0, 15, ("Freeride Mode", 2, 126)),
     (0, 97, 130, 14, 0, 15, ("Not enough GP!", 2, 126)),
+]
+
+# (x, y, width, height, bg, color, (text, tx, ty, max_width, max_height, prefer_pil))
+CF_SCANUP01_LINES: list[
+    tuple[int, int, int, int, int, int, tuple[str, int, int, int, int, bool]]
+] = [
+    (0, 20, 55, 11, 0, 15, ("Stamina", 2, 18, 50, 14, False)),
+    (0, 36, 45, 11, 0, 15, ("Attack", 2, 34, 42, 14, False)),
+    (0, 52, 45, 11, 0, 15, ("Defense", 2, 50, 42, 14, False)),
+    (0, 68, 45, 11, 0, 15, ("Finisher", 2, 66, 42, 14, False)),
+    (0, 131, 184, 18, 0, 15, ("Complete Scan Mode", 2, 131, 180, 18, True)),
 ]
 
 
@@ -107,10 +120,11 @@ def _stamp_fitted(
     color_index: int,
     *,
     max_height: int = 14,
+    prefer_pil: bool = False,
 ) -> int:
     """Draw mixed-case text with NFTR when it fits, else with a scaled PIL font."""
     ink_width = _nitro_ink_width(font, text)
-    if ink_width <= max_width:
+    if not prefer_pil and ink_width <= max_width:
         pen = x
         min_x = None
         for char in text:
@@ -200,6 +214,27 @@ def edit_select3d(data: bytes, font) -> bytes:
     return _edit_4bpp_texture(data, 256, draw)
 
 
+def edit_cf_scanup01(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        for x, y, width, height, bg, color, spec in CF_SCANUP01_LINES:
+            text, tx, ty, max_width, max_height, prefer_pil = spec
+            fill_rect(pixels, texture, x, y, width, height, bg)
+            _stamp_fitted(
+                pixels,
+                texture,
+                font,
+                text,
+                tx,
+                ty,
+                max_width,
+                color,
+                max_height=max_height,
+                prefer_pil=prefer_pil,
+            )
+
+    return _edit_4bpp_texture(data, 256, draw)
+
+
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
@@ -238,6 +273,8 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("menu_card2.tex", edit_menu_card2, nitro))
         if "select3D.tex" in members:
             targets.append(("select3D.tex", edit_select3d, nitro))
+        if "CF_scanUP01.tex" in members:
+            targets.append(("CF_scanUP01.tex", edit_cf_scanup01, nitro))
         for member, editor, editor_font in targets:
             original = read_member(add_data, member)
             edited = editor(original, editor_font)
