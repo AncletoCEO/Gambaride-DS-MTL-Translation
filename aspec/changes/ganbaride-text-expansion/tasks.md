@@ -3,6 +3,13 @@
 > No delta specs: this change is discovery-driven and its behavior depends on the script VM
 > findings; it will produce format documentation and a repacker instead of new specified behavior.
 
+> **Nota (2026-12-15):** auditoría de `data/ganbaride/translations-full.jsonl`: 417 líneas quedan en
+> blanco y hay líneas truncadas a mitad de palabra (p. ej. `ここは` → `Ｈｅｒ`); varias páginas
+> descartan las palabras inglesas sobrantes porque los presupuestos japoneses no alcanzan
+> (p. ej. la intro de DOLL ocupa ~110 caracteres y sólo caben ~68). Las traducciones por página
+> están en `out/ganbaride-full/mt_cache.json` (4811 grupos de `linefill.group_pages`), listas
+> para regenerar offline cuando el repacker amplíe los presupuestos.
+
 ## Phase 0 — Script VM discovery
 
 - [ ] Catalog every opcode around `adt_*` records (`00`, `02`, `04`, `16 FE FE`, `62 FE FE`,

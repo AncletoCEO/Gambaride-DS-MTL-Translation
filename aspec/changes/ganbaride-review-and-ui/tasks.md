@@ -19,6 +19,18 @@
 - [ ] Pasada de consistencia contra `docs/glossary-en.md`.
 - [ ] Regenerar la ROM y verificar el prólogo completo en emulador.
 - [ ] Nota: la pasada editorial de historia (50,420 copias / 13,652 únicas) sigue pendiente.
+  Hallazgos (auditoría 2026-12-15):
+  - `data/ganbaride/translations-full.jsonl` tiene 417 líneas en blanco (`　`) por el wrap de
+    páginas y líneas truncadas a mitad de palabra (p. ej. id 0 `ここは` → `Ｈｅｒ`).
+  - `out/ganbaride-full/mt_cache.json` contiene las traducciones por página (4811 grupos de
+    `linefill.group_pages`), así que se puede regenerar offline con `ganbaride-line-fill`.
+  - Causa parcial: colisiones de `tm_key` (la primera aparición de una frase fija la traducción
+    de todas) y presupuestos totales de página insuficientes para el inglés; el wrapper actual
+    descarta palabras sobrantes al final de la página (p. ej. intro de DOLL).
+  - Revisar también `linefill._glossary_fix` (`Hades` → `Doctor Hades` puede duplicar
+    "Doctor Doctor Hades").
+  - El change `ganbaride-text-expansion` (repacker de streams `adt_*`) queda pendiente y es la
+    vía para presupuestos más amplios sin truncar.
 
 ## Fase 2 — Menús gráficos
 
