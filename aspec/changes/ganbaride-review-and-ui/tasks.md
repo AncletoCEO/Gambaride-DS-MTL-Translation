@@ -58,14 +58,12 @@
       texto japonés.
 - [x] Traducir `select3D.tex` (4bpp 256x256): título `Freeride Mode` y mensaje `Not enough GP!`
       (mismo estilo embossed del resto; fondo índices 0/1/2 casi negros).
-- [ ] `mmenu_under0.tex` (`yttl1.paz`): **formato corregido a 4bpp 256x512** con 16 bancos de
+- [x] `mmenu_under0.tex` (`yttl1.paz`): **formato corregido a 4bpp 256x512** con 16 bancos de
       paleta (antes se decodificaba mal como 8bpp 256x256; corregido en `tex.parse()` + test).
-      Contiene iconos/arte arriba y un atlas de palabras/frases japonés abajo (filas de 16px:
-      `データせんたく`, `さいしょから はじめる`, `はい`, `いいえ`, `メインメニュー`, `カード`,
-      `ストーリー`, `バインダー`, `フリーライド`, `パスワード`, `ひとり`, `ふたり`, `バトル`,
-      `つうしん`, mensajes de guardado/conexión, etc.). `mmenu_under0.spr3d` ya da los 96 rects
-      UV únicos (137 registros / 601 quads); pendiente traducir cada rect. `mmenu_under1.tex` no
-      mostró texto.
+      Traducidos los 96 rects UV de `mmenu_under0.spr3d` más los textos no referenciados del
+      atlas (`ERASE`, `CREATE`, `PLAYER`, `NAME/INPUT/SAVE`, `GP INCREASED!`, `COMPLETE`) y el
+      botón `Ⓑ もどる` → `BACK` conservando el icono y su fondo. `mmenu_under1.tex` no mostró
+      texto.
 - [x] `CF_scanUP01.tex` (4bpp 256x256, `fk_cmpscan.paz`): traducidas las etiquetas principales
       `Stamina`/`Attack`/`Defense`/`Finisher` (x0-55, filas y20-79), `Minus`, los tokens
       `まい`/`あと`/`びょう` como `pcs`/`left`/`sec` y el título `Complete Scan Mode` (x2-183,
@@ -106,8 +104,8 @@
       `ZOOM IN`, `ZOOM OUT`, `SELECT UP/DOWN`, `MENU MODE CONTROLS VIEWER`.
 - [ ] `ver_title.scr` + `ver1..9_title.char`: pantallas de título de versión con logos que incluyen
       arte japonés (`仮面ライダーバトル ガンバライド`); requieren redibujar/reemplazar el logo.
-- [ ] Traducir las texturas `.tex` restantes (además de `mmenu_under0`, `spotname01`,
-      `story_map0`, `name_font_3d`, revisar `fk_tuto*` `tut_U*.tex` ya verificados como arte).
+- [ ] Traducir las texturas `.tex` restantes (`spotname01`,
+      `story_map0`, `name_font_3d`, `ver_title`; `fk_tuto*` `tut_U*.tex` ya verificados como arte).
 - [ ] Pasada visual por pantalla en emulador con capturas (melonDS no instalado).
 
 ## Fase 3 — QA y cierre

@@ -73,10 +73,9 @@ The API lives in `tools/nds_translate/tex.py`:
   flat clear is invisible.
 - `mmenu_under0.tex` (`yttl1.paz`, **4bpp 256x512**, 16 palette banks, `pixel_size=65536`):
   `parse()` now decodes it as 4bpp (previously misread as 8bpp 256x256, which made the image
-  look interlaced). Top half is UI art/icons; bottom half is a packed word/phrase atlas of
-  Japanese menu and system messages in 16px rows (`データせんたく`, `はい`/`いいえ`,
-  `メインメニュー`, `ストーリー`, etc.). Translation needs the per-fragment crop rectangles used
-  by the game. `mmenu_under1.tex` has no text.
+  look interlaced). `mmenu_under0.spr3d` provides 96 unique UV rects for the icons/text; all text
+  fragments and the unreferenced sheet labels were translated in place (`edit_mmenu_under0`),
+  and the `Ⓑ もどる` button became `BACK` keeping its icon/pill. `mmenu_under1.tex` has no text.
 - `CF_scanUP01.tex` (`fk_cmpscan.paz`, 4bpp 256x256): stat labels `Stamina`, `Attack`, `Defense`,
   `Finisher`, `Minus`, the packed counter/time tokens `まい`/`あと`/`びょう` (rendered as
   `pcs`/`left`/`sec`) and the large title `Complete Scan Mode` are translated; digits and

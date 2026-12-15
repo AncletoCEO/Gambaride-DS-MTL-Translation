@@ -146,6 +146,70 @@ MES_SCAN_RECTS: list[tuple[int, int, int, int, str, bool]] = [
 ]
 
 
+# (u, v, width, height, text) from mmenu_under0.spr3d text rects (bg 0).
+MMENU_UNDER0_RECTS: list[tuple[int, int, int, int, str]] = [
+    (48, 256, 36, 16, "OLD"),
+    (0, 272, 52, 16, "THE CARD"),
+    (88, 272, 40, 16, "UP"),
+    (0, 288, 40, 16, "DATA"),
+    (40, 288, 56, 16, "SELECT"),
+    (96, 288, 80, 16, "NEW GAME"),
+    (176, 288, 56, 16, "START"),
+    (0, 304, 32, 16, "YES"),
+    (32, 304, 48, 16, "NO"),
+    (112, 304, 96, 16, "MAIN MENU"),
+    (208, 304, 40, 16, "CARD"),
+    (56, 320, 72, 16, "BOY"),
+    (128, 320, 72, 16, "GIRL"),
+    (200, 320, 56, 16, "TRADE"),
+    (0, 336, 72, 16, "STORY"),
+    (72, 336, 72, 16, "BINDER"),
+    (144, 336, 80, 16, "FREERIDE"),
+    (0, 352, 72, 16, "PASSWORD"),
+    (72, 352, 48, 16, "1P"),
+    (120, 352, 48, 16, "2P"),
+    (168, 352, 48, 16, "BATTLE"),
+    (216, 352, 16, 16, ""),
+    (0, 368, 56, 16, "RIVAL"),
+    (56, 368, 32, 16, "WAIT"),
+    (88, 368, 48, 16, "FIND"),
+    (136, 368, 56, 16, "COMM"),
+    (192, 368, 44, 16, "ROOM"),
+    (240, 368, 15, 16, ""),
+    (0, 384, 40, 16, "SEND"),
+    (40, 384, 72, 16, "EDIT"),
+    (112, 384, 56, 16, "CREATE"),
+    (176, 400, 40, 16, "MODE"),
+    (216, 400, 16, 16, ""),
+    (0, 416, 128, 16, "TODAY'S ALLOWANCE"),
+    (0, 432, 128, 16, "OPPONENT FOUND"),
+    (128, 432, 96, 16, "PLEASE CHOOSE"),
+    (0, 448, 80, 16, "COMM RIVAL"),
+    (80, 448, 16, 16, ""),
+    (96, 448, 80, 16, "SEARCHING"),
+    (176, 448, 72, 16, "WAITING"),
+    (0, 464, 48, 16, "CHOOSE!"),
+    (48, 464, 48, 16, "CONNECT"),
+    (96, 464, 96, 16, "FAILED"),
+    (0, 480, 72, 16, "TAKE OVER"),
+    (72, 480, 104, 16, "WHERE TO SAVE"),
+    (176, 480, 72, 16, "PLAYER"),
+    (0, 496, 96, 16, "USE THIS DATA"),
+    (96, 496, 88, 16, "DATA EXISTS!"),
+    (192, 496, 40, 16, "NAME"),
+    (232, 496, 16, 16, ""),
+    # Text in the atlas sheet not referenced by mmenu_under0.spr3d.
+    (80, 304, 32, 16, "ERASE"),
+    (0, 320, 56, 16, "CREATE"),
+    (168, 384, 80, 16, "PLAYER"),
+    (0, 400, 48, 16, "NAME"),
+    (48, 400, 77, 16, "INPUT"),
+    (128, 400, 44, 16, "SAVE"),
+    (128, 416, 118, 16, "GP INCREASED!"),
+    (192, 464, 56, 16, "COMPLETE"),
+]
+
+
 # (x, y, width, height, bg, color, (text, tx, ty, max_width, max_height, prefer_pil))
 CF_SCANUP01_LINES: list[
     tuple[int, int, int, int, int, int, tuple[str, int, int, int, int, bool]]
@@ -343,6 +407,20 @@ def edit_mes_scan(data: bytes, font) -> bytes:
     return _edit_4bpp_texture(data, 256, draw)
 
 
+def edit_mmenu_under0(data: bytes, font) -> bytes:
+    def draw(texture, pixels):
+        # "Ⓑ もどる" button: keep the B icon and its pill border (bg index 1).
+        fill_rect(pixels, texture, 109, 211, 39, 18, 1)
+        _stamp_fitted(pixels, texture, font, "BACK", 110, 210, 37, 15)
+        for u, v, width, height, text in MMENU_UNDER0_RECTS:
+            fill_rect(pixels, texture, u, v, width, height, 0)
+            if not text:
+                continue
+            _stamp_fitted(pixels, texture, font, text, u, v - 1, width, 15)
+
+    return _edit_4bpp_texture(data, 256, draw)
+
+
 def edit_menu_card(data: bytes, font) -> bytes:
     texture = parse(data)
     pixels = bytearray(texture.pixels)
@@ -387,6 +465,8 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
             targets.append(("photo_UP.char", edit_photo_up_char, nitro))
         if "mes_scan.tex" in members:
             targets.append(("mes_scan.tex", edit_mes_scan, nitro))
+        if "mmenu_under0.tex" in members:
+            targets.append(("mmenu_under0.tex", edit_mmenu_under0, nitro))
         for member, editor, editor_font in targets:
             original = read_member(add_data, member)
             edited = editor(original, editor_font)
