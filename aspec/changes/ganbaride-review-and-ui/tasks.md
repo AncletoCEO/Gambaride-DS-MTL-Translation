@@ -107,11 +107,15 @@
       zonas fuera de rects (14.4%) contienen gráficos/texto no referenciados (p. ej. dígitos) y no
       hay ningún hueco 20x12 realmente vacío. Pendiente: repack con ampliación/limpieza del atlas
       o dejar como fuente/arte.
-- [ ] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): traducidos 14 rects de palabras aislados
-      (`SHOPPING CENTER`, `DELUSION`, `AREA`, `PENGUIN`, `POWER`, `BIG AREA`, `SHOPPING`, `GAME`,
-      `CENTER`, `TV`, `JUNGLE`, `PARK`, `MIGHTY STN`, `ALLEY`) con `edit_story_map0`. Mismo
-      bloqueo que `spotname01`: los grupos solapados (p. ej. r099-r114 bajo y r005-r040) comparten
-      píxeles/prefijos; requieren reempaquetar o dejar como arte. `story_map0.spr3d` da 123 rects.
+- [x] `story_map0.tex` (4bpp 256x256, `ads_00.paz`): traducidas todas las filas de texto (palabras
+      de lugar, direcciones `UP/LOW/RGT/LEFT`, `FLOODWAY`, `SCHOOL`, `INN`, `JUNK`, `CENTER`,
+      `LAB`, `POWER SUB`, `ITEM STORE`, etiquetas rosas de área `SAIKYO CITY`, `OFFICE AREA`,
+      `MIDOURIN`, `MAIN ST`, `SUBURBS`, `4TH FL`, `HARBOR`, y rótulos pequeños de fondo blanco
+      `ENJOY`, `DASH MODE SET`, `COMPLETE`). Se añadieron las palabras izquierdas que solo estaban
+      dentro de los rects grandes r029/r046 (`CENTER`, `LAB`, `POWER SUB`). El solapamiento
+      `r047/r048` se resolvió reubicando `r048` al hueco libre (204,92) vía `edit_story_map0_spr3d`
+      (30x12, texto `SHOP`), dejando `r047` como `OFFICE`; las 6 copias en `ads_00..05.paz` se
+      parchean igual. Verificado visualmente el atlas y records compuestos: sin japonés.
 - [ ] `name_font_3d.tex` (4bpp 256x256, `adv_cmn0.paz`): atlas de glifos japonés para nombres 3D;
       revisar cómo lo usa el juego antes de tocar (no es texto plano editable).
 - [x] Reinsertar las texturas y validar el roundtrip ADD/LZS (patches de fuente + button3D,

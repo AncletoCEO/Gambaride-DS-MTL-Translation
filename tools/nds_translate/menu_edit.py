@@ -318,23 +318,58 @@ SPOTNAME01_RECTS: list[tuple[int, int, int, int, str]] = [
 ]
 
 
-# Isolated word rects from story_map0.spr3d.
+# Word rects from story_map0.spr3d (white text on the dark map background).
 STORY_MAP0_RECTS: list[tuple[int, int, int, int, str]] = [
+    (80, 92, 32, 12, "KONDO"),
+    (112, 92, 76, 12, "MAIKAI OFFICE"),
+    (16, 104, 24, 12, "SOGO"),
+    (40, 104, 28, 12, "MARINE"),
+    (68, 104, 44, 12, "OMOTE"),
+    (112, 104, 32, 12, "SCHOOL"),
+    (144, 104, 32, 12, "INN"),
+    (176, 104, 40, 12, "JUNK"),
+    (16, 116, 48, 12, "FLOODWAY"),
+    (84, 116, 20, 12, "UP"),
+    (104, 116, 20, 12, "LOW"),
+    (124, 116, 20, 12, "RGT"),
+    (144, 116, 28, 12, "LEFT"),
+    (172, 116, 56, 12, "ITEM STORE"),
+    (16, 128, 24, 12, "STN"),
     (72, 128, 76, 12, "SHOPPING CENTER"),
     (148, 128, 56, 12, "DELUSION"),
     (204, 128, 28, 12, "AREA"),
+    (16, 140, 40, 12, "CENTER"),
     (92, 140, 36, 12, "PENGUIN"),
     (128, 140, 40, 12, "POWER"),
     (168, 140, 64, 12, "BIG AREA"),
+    (56, 140, 35, 12, "OFFICE"),
+    (204, 92, 30, 12, "SHOP"),
+    (16, 152, 60, 12, "LAB"),
     (76, 152, 68, 12, "SHOPPING"),
     (144, 152, 28, 12, "GAME"),
     (172, 152, 32, 12, "CENTER"),
     (204, 152, 28, 12, "TV"),
+    (16, 164, 52, 12, "POWER SUB"),
     (68, 164, 36, 12, "JUNGLE"),
     (104, 164, 36, 12, "PARK"),
     (140, 164, 64, 12, "MIGHTY STN"),
     (204, 164, 24, 12, "ALLEY"),
+    (0, 192, 84, 12, "SAIKYO CITY"),
+    (84, 192, 60, 12, "OFFICE AREA"),
+    (144, 192, 72, 12, "MIDOURIN"),
+    (0, 204, 52, 12, "MAIN ST"),
+    (52, 204, 44, 12, "SUBURBS"),
+    (96, 204, 44, 12, "4TH FL"),
+    (140, 204, 44, 12, "HARBOR"),
 ]
+
+# White-box labels with black text (background index 15, text index 1).
+STORY_MAP0_DARK_RECTS: list[tuple[int, int, int, int, str]] = [
+    (184, 208, 28, 8, "ENJOY"),
+    (104, 216, 80, 8, "DASH MODE SET"),
+    (184, 216, 44, 8, "COMPLETE"),
+]
+
 
 
 # (x, y, width, height, bg, color, (text, tx, ty, max_width, max_height, prefer_pil))
@@ -584,8 +619,45 @@ def edit_story_map0(data: bytes, font) -> bytes:
                 max_height=height,
                 prefer_pil=True,
             )
+        for u, v, width, height, text in STORY_MAP0_DARK_RECTS:
+            fill_rect(pixels, texture, u, v, width, height, 15)
+            _stamp_fitted(
+                pixels,
+                texture,
+                font,
+                text,
+                u,
+                v,
+                width,
+                1,
+                max_height=height,
+                prefer_pil=True,
+            )
 
     return _edit_4bpp_texture(data, 256, draw)
+
+
+def edit_story_map0_spr3d(data: bytes) -> bytes:
+    import struct
+
+    buffer = bytearray(data)
+    count = struct.unpack_from("<I", buffer, 12)[0]
+    table_offset = struct.unpack_from("<I", buffer, 16)[0]
+    offsets = struct.unpack_from(f"<{count}I", buffer, table_offset)
+    for record in offsets:
+        quad_count, quad_offset = struct.unpack_from("<II", buffer, record)
+        for index in range(quad_count):
+            start = quad_offset + index * 20
+            fields = struct.unpack_from("<HHhhhhHHHH", buffer, start)
+            flags_a, flags_b, x, y, w, h, u, v, tw, th = fields
+            if (u, v, abs(w), abs(h)) != (76, 140, 15, 12):
+                continue
+            # Relocate the overlapping 'ショ' suffix to the free atlas area and
+            # widen it to 30px for the English 'SHOP' label.
+            struct.pack_into("<hh", buffer, start + 4, 55, 68)
+            struct.pack_into("<hh", buffer, start + 8, 30, 12)
+            struct.pack_into("<HHHH", buffer, start + 12, 204, 92, 30, 12)
+    return bytes(buffer)
 
 
 def edit_ver_title_char(data: bytes, version: int) -> bytes:
@@ -1005,7 +1077,27 @@ def build_texture_patches(rom: Rom) -> dict[str, object]:
         if "spotname01.tex" in members:
             targets.append(("spotname01.tex", edit_spotname01, nitro))
         if "story_map0.tex" in members:
-            targets.append(("story_map0.tex", edit_story_map0, nitro))
+            original = read_member(add_data, "story_map0.tex")
+            edited = edit_story_map0(original, nitro)
+            patches.append(
+                {
+                    "paz": rom_file.name,
+                    "file_id": rom_file.id,
+                    "member": "story_map0.tex",
+                    "bytes": [[i, v] for i, v in enumerate(edited) if v != original[i]],
+                }
+            )
+            if "story_map0.spr3d" in members:
+                original_spr = read_member(add_data, "story_map0.spr3d")
+                edited_spr = edit_story_map0_spr3d(original_spr)
+                patches.append(
+                    {
+                        "paz": rom_file.name,
+                        "file_id": rom_file.id,
+                        "member": "story_map0.spr3d",
+                        "bytes": [[i, v] for i, v in enumerate(edited_spr) if v != original_spr[i]],
+                    }
+                )
         for member, editor, *editor_args in targets:
             original = read_member(add_data, member)
             edited = editor(original, *editor_args)

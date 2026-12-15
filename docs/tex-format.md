@@ -101,10 +101,14 @@ The API lives in `tools/nds_translate/tex.py`:
   and the glyph grid still need composition analysis. Repacking overlapping sub-rects into free
   atlas space is not currently possible: the ~14% outside `.spr3d` rects still contains
   unreferenced graphics/text and has no blank 20x12 rectangle.
-- `story_map0.tex` (`ads_00.paz`, 4bpp 256x256): packed spot-name atlas; isolated word rects
-  are translated in `edit_story_map0`, while overlapping composite/title fragments still need
-  composition analysis. `name_font_3d.tex` (`adv_cmn0.paz`) is a Japanese 3D name glyph atlas,
-  not plain editable text.
+- `story_map0.tex` (`ads_00..05.paz`, 4bpp 256x256): fully translated in `edit_story_map0`:
+  all seven map text rows, direction labels, area names and the small white-box labels. The
+  overlapping sprite rect `(76,140,15,12)` ('ショ' suffix of r047 `ジムショ`) is patched by
+  `edit_story_map0_spr3d`: its quad in `story_map0.spr3d` is moved to the free atlas spot
+  `(204,92)` and widened to 30x12 (`SHOP`), while r047 becomes `OFFICE` (PENGUIN OFFICE /
+  POWER SHOP). The left words of rows 140/152/164 that existed only inside the large overlapping
+  rects r029/r046 are edited directly as their own regions (`CENTER`, `LAB`, `POWER SUB`).
+  `name_font_3d.tex` (`adv_cmn0.paz`) is a Japanese 3D name glyph atlas, not plain editable text.
 - `mes_scan.tex`: decoded as 256x256 4bpp and translated using the UV rectangles from
   `mes_scan.spr3d` (51 unique rects; text fragments rewritten in place, graphics preserved).
 - `.spr3d` sprite sheets (next to UI atlases): magic `spr\0`, `u32 count` at `0x0C`, header size
