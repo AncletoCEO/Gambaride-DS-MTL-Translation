@@ -30,6 +30,9 @@
 - [ ] Traducir `mes_scan.tex`, `mes_trade.tex` y `err_connect.tex`.
 - [x] Reinsertar la textura y validar el roundtrip ADD/LZS (5.635 bytes verificados en la ROM
       final).
+- [x] Renderizar el catálogo de pantallas `.scr` + `.char` con `ganbaride-scr-dump` (13 pantallas
+      en `out/ui-scr`); el resto se omite hasta resolver sus dimensiones/paleta.
+- [ ] Traducir las pantallas `.scr` con texto y las texturas `.tex` restantes.
 - [ ] Pasada visual por pantalla en emulador con capturas.
 
 ## Fase 3 — QA y cierre
