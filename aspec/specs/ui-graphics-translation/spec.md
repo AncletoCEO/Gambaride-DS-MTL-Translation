@@ -2,25 +2,34 @@
 
 ## Purpose
 
-Define los requisitos de decodificación de texturas `tex\0` y tilemaps `.scr`/`.char`, catalogación y redibujado de etiquetas de UI y evidencia visual de pantallas traducidas.
+Define los requisitos de decodificación de texturas `tex\0` con geometría NDS real y tilemaps `.scr`/`.char`, catalogación y redibujado de etiquetas de UI respetando celdas OAM/UV, y evidencia visual de pantallas traducidas.
 
 ## Requirements
 
-### Requirement: Decodificación de texturas `tex\0`
+### Requirement: Decodificación de texturas `tex\0` con geometría NDS real
 
-El sistema SHALL decodificar los assets con magic `tex\0` (header de 40 bytes, paleta RGB555 y
-pixel data tiled) y los tilemaps `.scr`/`.char`, produciendo una imagen legible por pantalla.
+El sistema SHALL decodificar los assets `tex\0` interpretando los campos reales de GPU NDS:
+`flags` (`1`=A3I5, `2`=2bpp, `3`=4bpp, `4`=8bpp, `6`=A5I3), `width = 8 << fmt`,
+`height = 8 << fmt2`, tamaño de paleta, layout de bank/paleta y bloque de texels; SHALL preservar
+las excepciones legacy `.char` (`fmt=256`) y `adv_font.tex`/`card_font.tex` (`fmt=6`), y SHALL
+exponer el canal alfa (`alpha_at`) para A3I5/A5I3. También SHALL decodificar tilemaps `.scr`/`.char`
+a imágenes inspeccionables.
 
 #### Scenario: Decode de un atlas de menú
 
-- **WHEN** se decodifica `menu_card.tex` con los campos de header validados
-- **THEN** la imagen resultante muestra el contenido del asset sin ruido evidente y puede
+- **WHEN** se decodifica `menu_card.tex` con la geometría real del header
+- **THEN** la imagen resultante muestra el contenido correcto sin ruido evidente y puede
   re-encodearse
 
 #### Scenario: Roundtrip de textura sin edición
 
 - **WHEN** se decodifica y re-encodea un atlas sin cambios
 - **THEN** los bytes del bloque de textura son idénticos a los originales
+
+#### Scenario: Textura con canal alfa
+
+- **WHEN** se decodifica una textura A3I5/A5I3 (por ejemplo `card_tradewin.tex`)
+- **THEN** los píxeles con alfa 0/parcial se preservan al componer o guardar imágenes
 
 ### Requirement: Catálogo de etiquetas de UI
 
@@ -53,6 +62,25 @@ y tamaño del bloque, y reinsertar el asset en su ADD/LZS.
 - **WHEN** una pantalla no se tradujo
 - **THEN** su asset queda byte-idéntico al original
 
+### Requirement: Edición in-place respetando celdas OAM/UV y paletas
+
+El sistema SHALL limitar las ediciones de menús, sprites y tilemaps a los rectángulos reales
+definidos por `.spr2d`, `.spr3d` y `.nsbmd`, preservando dígitos, iconos, arte vecino y celdas
+protegidas, evitando mapear tinta visible al índice de paleta 0 transparente, manteniendo contraste
+con contorno oscuro donde el fondo es claro, y emitiendo únicamente byte diffs dentro del miembro
+afectado.
+
+#### Scenario: Sprite compuesto con celdas protegidas
+
+- **WHEN** se traduce una pantalla cuyos records OAM referencian dígitos/iconos individuales
+- **THEN** solo se redibujan las etiquetas dentro de sus celdas y los dígitos/iconos quedan intactos
+
+#### Scenario: Atributo o icono en la región de texto
+
+- **WHEN** una región contiene iconos de atributo o sprites de UI compartidos
+- **THEN** el editor reduce el rectángulo de texto para no pisar esos píxeles y mantiene la
+  legibilidad del texto
+
 ### Requirement: Traducción de rótulos de menú y pantallas de UI
 
 El sistema SHALL redibujar el texto inglés en los atlas `tex\0`, `.char` y `.scr` traducidos,
@@ -69,17 +97,6 @@ de roundtrip.
 
 - **WHEN** un asset contiene solo fondo, arte, dígitos o una fuente de caracteres
 - **THEN** el asset queda byte-idéntico al original y se documenta como no editable
-
-### Requirement: Evidencia visual de pantallas traducidas
-
-La entrega SHALL documentar las pantallas y texturas traducidas junto con el reporte de bytes, y
-SHALL conservar como pendientes explícitas las verificaciones que requieran emulador.
-
-#### Scenario: Cierre sin emulador
-
-- **WHEN** no hay emulador disponible para la pasada visual
-- **THEN** el reporte documenta las pantallas verificadas por composición de records y deja la
-  captura de emulador como pendiente
 
 ### Requirement: Traducción de pantallas de ayuda de load/save y modos
 
@@ -126,12 +143,33 @@ dimensiones y tamaño de bloque.
 
 ### Requirement: Traducción de rótulos de título y nombres de rider
 
-El sistema SHALL traducir los rótulos de título (`title_under1.char`, `ttl_logo0.tex`) y las
-etiquetas de nombre de rider editables (`ent_*_NL.tex`, `stt_*_bst.tex`), y documentar como
-limitación cualquier asset que no pueda editarse con garantías.
+El sistema SHALL traducir el subtítulo de título (`title_under1.char` → `TOUCH TO START!`) y las
+etiquetas de nombre de rider editables (`ent_*_NL.tex`, `stt_*_bst.tex`) con nombres oficiales en
+inglés, y SHALL documentar como limitación cualquier asset que no pueda editarse con garantías. El
+logo principal `yttl1.paz/ttl_logo0.tex` SHALL conservarse como arte de marca original por
+preferencia del usuario.
 
 #### Scenario: Título y nombres en inglés
 
 - **WHEN** se aplica el build completo a la ROM soportada
-- **THEN** el título y las etiquetas de nombre traducidas se muestran en inglés, y las limitaciones
-  o assets no editables quedan documentados en el reporte
+- **THEN** el subtítulo de título y las etiquetas de nombre traducidas se muestran en inglés, el
+  logo principal conserva el arte original y las limitaciones o assets no editables quedan
+  documentados en el reporte
+
+### Requirement: Evidencia visual de pantallas traducidas
+
+La entrega SHALL documentar las pantallas y texturas traducidas junto con el reporte de bytes,
+previews antes/después con la geometría real y composición de records, y SHALL conservar como
+pendientes explícitas las verificaciones que requieran emulador.
+
+#### Scenario: Cierre sin emulador
+
+- **WHEN** no hay emulador disponible para la pasada visual
+- **THEN** el reporte documenta las pantallas verificadas por composición de records y deja la
+  captura de emulador como pendiente
+
+#### Scenario: Estado de release untested
+
+- **WHEN** solo existe verificación parcial en emulador o previews de textura
+- **THEN** el release se marca como untested y se listan las pantallas pendientes de confirmación
+  manual

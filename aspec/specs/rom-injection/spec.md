@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define los requisitos de inyección same-byte-length en registros de texto, recompresión LZS, reconstrucción del Nitro FS/ADD y normalización del tamaño de salida de la ROM de Ganbaride.
+Define los requisitos de inyección same-byte-length en registros de texto, recompresión LZS, reconstrucción compacta del ADD y parcheo crudo de la ROM de Ganbaride mediante FAT/header.
 
 ## Requirements
 
@@ -27,33 +27,41 @@ terminador en su offset original y rellenando con `0x20` cuando la traducción s
 - **WHEN** se inyectan los textos originales sobre la ROM original
 - **THEN** la ROM resultante es byte-idéntica a la original
 
-### Requirement: Recompresión LZS y reconstrucción del ADD
+### Requirement: Recompresión LZS, ADD compacto y parcheo crudo por FAT
 
-El sistema SHALL recomprimir cada `.paz` modificado, validar el roundtrip `decompress(compress(x))
-== x` y reconstruir el Nitro FS con el tamaño de miembro correcto.
+El sistema SHALL descomprimir cada `.paz` (`LZS\0` → `add\0`), recompilar el contenido modificado y
+validar el roundtrip `decompress(compress(x)) == x`. Para miembros que cambian de tamaño SHALL
+reconstruir el área de datos del ADD de forma compacta (reubicando los miembros posteriores con
+alineación de 16 bytes, actualizando offsets/tamaños y el tamaño total del ADD) en lugar de
+duplicar el miembro anterior. El PAZ parcheado SHALL escribirse mediante parcheo crudo por FAT
+(in-place si entra en su slot; si crece, en hueco libre después del mayor `end` del FAT o al final),
+actualizando la entrada FAT correspondiente y nunca usando `ndspy.saveToFile`.
 
 #### Scenario: Roundtrip fallido
 
 - **WHEN** la recompresión de un `.paz` no reproduce el contenido descomprimido
-- **THEN** la inyección aborta sin escribir la ROM
+- **THEN** la inyección aborta sin aceptar el PAZ modificado
 
 #### Scenario: Miembro recomprimido más grande
 
-- **WHEN** el miembro recompreso excede el tamaño disponible
-- **THEN** el sistema aplica la estrategia definida en el ADD (reescritura del bloque) y verifica
-  que el archivo siga siendo decodificable
+- **WHEN** el miembro recompreso excede el tamaño disponible en el slot original
+- **THEN** el sistema reubica el PAZ, actualiza la FAT y verifica que el archivo resultante siga
+  siendo decodificable
 
-### Requirement: Normalización del tamaño de salida
+### Requirement: Cabecera y tamaño de salida de la ROM
 
-La ROM generada SHALL conservar un tamaño válido (padding al tamaño original o a la potencia de dos
-superior), y el reporte SHALL declarar el tamaño real escrito.
+Cuando la ROM cambia de tamaño o capacidad, el sistema SHALL actualizar la capacidad del
+dispositivo (`0x14`), el tamaño usado (`0x80`) y el CRC-16/ARC de cabecera (`0x15E`). La salida final
+SHALL conservar un tamaño válido de 128 MB con padding, y el reporte SHALL declarar el tamaño real
+escrito.
 
 #### Scenario: Tamaño consistente
 
 - **WHEN** se genera la ROM final
 - **THEN** el tamaño en disco coincide con el declarado en el reporte y con el header del ROM
 
-#### Scenario: Tamaño inválido detectado
+#### Scenario: Crecimiento de ROM
 
-- **WHEN** el tamaño de salida no es potencia de dos ni el original
-- **THEN** la validación falla con un error explícito
+- **WHEN** un PAZ se reubica o la ROM se extiende durante el parcheo
+- **THEN** la capacidad, el tamaño usado y el CRC de cabecera quedan actualizados y válidos para
+  el emulador/flashcart
