@@ -168,6 +168,13 @@ in the extraction/authoring tools and tests.
 - `tests/` — pytest suite with synthetic ROM/ADD/ADT fixtures (121 tests).
 - `aspec/` — spec-driven change artifacts and accepted specs.
 
+## License
+
+The patching code, tests, documentation and translation data in this repository are released
+under the **MIT License** — see [LICENSE](LICENSE). The original game ROM and extracted assets
+are not part of the repository and remain the property of their respective rights holders; you
+must supply your own legally obtained ROM.
+
 ## Legal
 
 Original ROMs and assets are never committed or distributed. This repository distributes only
