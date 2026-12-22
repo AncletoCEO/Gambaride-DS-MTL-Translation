@@ -1,15 +1,17 @@
 """Story font glyphs and text rendering for Ganbaride UI work.
 
 ``adv_font.bin`` lists the 512 characters of the font in atlas order: 32
-columns x 16 rows, each glyph 8x16 pixels. ``adv_font.tex`` is the matching
-256x256 8bpp atlas. This module exposes the glyph bitmaps so UI textures can be
-redrawn with the game's own font.
+columns x 16 rows. ``adv_font.tex`` is the matching 4bpp 512x256 linear atlas
+(16x16 cells, palette first, 16 shade levels/banks), matching the game's
+outlined and shaded glyph style. This module exposes the glyph bitmaps so UI
+textures can be redrawn with the game's own font.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import struct
 
 from .paz.add import read_member
 from .paz.ganbaride import iter_paz_archives
@@ -18,7 +20,7 @@ from .tex import TextureImage, parse as parse_texture
 
 COLUMNS = 32
 ROWS = 16
-GLYPH_WIDTH = 8
+GLYPH_WIDTH = 16
 GLYPH_HEIGHT = 16
 TABLE_OFFSET = 0x40
 
@@ -43,9 +45,41 @@ class GameFont:
         ]
 
 
+def _row_offsets(data: bytes) -> tuple[int, ...]:
+    if len(data) < 0x60:
+        return ()
+    offsets = tuple(struct.unpack_from("<16H", data, 0x20))
+    if all(TABLE_OFFSET <= offset < len(data) for offset in offsets):
+        return offsets
+    return ()
+
+
+def _decode_table_entry(raw: bytes) -> str | None:
+    if len(raw) != 2:
+        return None
+    if raw[1] == 0 and raw[0] != 0:
+        return chr(raw[0])
+    try:
+        char = raw.decode("shift_jis")
+    except UnicodeDecodeError:
+        return None
+    if len(char) == 1 and char != "\x00":
+        return char
+    return None
+
+
 def _decode_table(data: bytes) -> tuple[str, ...]:
+    offsets = _row_offsets(data)
+    if offsets:
+        chars: list[str] = []
+        for row_start in offsets:
+            for column in range(COLUMNS):
+                position = row_start + column * 2
+                char = _decode_table_entry(data[position : position + 2])
+                chars.append(char if char is not None else "\ufffd")
+        return tuple(chars)
     table = data[TABLE_OFFSET:]
-    chars: list[str] = []
+    chars = []
     position = 0
     while position < len(table) and len(chars) < COLUMNS * ROWS:
         for size in (2, 1):

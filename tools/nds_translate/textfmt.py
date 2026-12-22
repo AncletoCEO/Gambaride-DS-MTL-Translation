@@ -20,27 +20,27 @@ _PUNCTUATION = {
     "+": "\uff0b",
     "(": "\uff08",
     ")": "\uff09",
-    ":": "\u30fb",
-    ";": "\u30fb",
-    "'": "",
-    '"': "",
-    "%": "",
+    ":": "\uff1a",
+    ";": "\uff1b",
+    "'": "\u2019",
+    '"': "\u201d",
+    "%": "\uff05",
     "*": "",
-    "#": "",
-    "@": "",
+    "#": "\uff03",
+    "@": "\uff20",
     "[": "\uff08",
     "]": "\uff09",
     "{": "",
     "}": "",
     "<": "",
     ">": "",
-    "=": "",
+    "=": "\uff1d",
     "_": "",
     "\\": "",
     "|": "",
-    "~": "",
+    "~": "\u301c",
     "^": "",
-    "`": "",
+    "`": "\u2019",
 }
 
 
@@ -62,6 +62,7 @@ def to_fullwidth(text: str) -> str:
             0xFF01 <= ord(char) <= 0xFF5E
             or 0x3000 <= ord(char) <= 0x30FF
             or 0x4E00 <= ord(char) <= 0x9FFF
+            or char in "\u2019\u201c\u201d"
         ):
             output.append(char)
         # anything else is dropped: the font has no glyph for it

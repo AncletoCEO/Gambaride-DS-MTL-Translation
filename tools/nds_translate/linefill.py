@@ -188,6 +188,11 @@ def fill_pages(
     by_original = {
         str(entry["original"]): str(entry["tm_key"]) for entry in manifest["strings"]
     }
+    raw_keys = {
+        str(copy["tm_key"])
+        for copy in manifest.get("copies", [])
+        if copy.get("format") != "marker+nul"
+    }
     for group in groups:
         joined = " ".join(str(entry["text"]) for entry in group)
         english = _glossary_fix(postprocess(translated[joined]))
@@ -196,7 +201,7 @@ def fill_pages(
         for entry, line in zip(group, lines):
             by_instance[str(entry["instance"])] = line
             key = by_original.get(str(entry["text"]))
-            if key:
+            if key and key not in raw_keys:
                 by_key_text.setdefault(key, line)
 
     translations: list[Translation] = []

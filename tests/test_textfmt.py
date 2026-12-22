@@ -11,7 +11,8 @@ def test_to_fullwidth_keeps_existing_fullwidth_text():
 
 
 def test_to_fullwidth_drops_unsupported_characters():
-    assert to_fullwidth("a_b@c") == "ａｂｃ"
+    assert to_fullwidth("a_b@c") == "ａｂ＠ｃ"
+    assert to_fullwidth("It's 50%:~") == "Ｉｔ\u2019ｓ" + FULLWIDTH_SPACE + "５０％\uff1a\u301c"
 
 
 def test_fit_fullwidth_respects_byte_budget():

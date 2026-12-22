@@ -69,8 +69,9 @@
   - `adv_fixed.bin`: 29 unique / 36 runs.
 - **Correction (2026-12-14):** the previous delivery was not complete. It only covered those three
   members. The generated ROM boots, but the story and all menus remain in Japanese:
-  - `adt_*.bin` (24 members, including `adt_pg.bin`): 15,648 copies / 9,834 unique strings that
-    were never extracted. Format: `60 FE FE` + Shift-JIS + `00` (see `docs/ganbaride-adt.md`).
+  - `adt_*.bin` (25 members: `adt_pg.bin` + `adt_00..23.bin`): 15,648 copies / 9,834 unique
+    strings that were never extracted. Format: `60 FE FE` + Shift-JIS + `00` (see
+    `docs/ganbaride-adt.md`).
   - Menus/UI are graphics, not text: `tex\0` atlases and `.scr`/`.char` tilemaps
     (see `docs/tex-format.md` and `docs/ui-catalog.md`).
   - Full extraction today: **13,652 unique / 50,420 copies** across 28 members.
@@ -90,8 +91,9 @@
     `tools/nds_translate/linefill.py`.
   - Context and official terms come from the Ganbaride Wiki (*Story Summary* and *Menu
     Translations*), recorded in `docs/glossary-en.md`.
-  - **Menu approach:** `adv_font.bin` lists 512 glyphs in atlas order (32 columns x 16 rows, 8x16
-    cells) and `adv_font.tex` is the matching 256x256 8bpp atlas. `tools/nds_translate/font.py`
+  - **Menu approach:** `adv_font.bin` lists 512 glyphs in atlas order (32 columns x 16 rows,
+    16x16 cells) and `adv_font.tex` is the matching 4bpp 512x256 linear atlas (palette first,
+    16 shade levels/banks; glyphs use outline/shade/fill nibbles). `tools/nds_translate/font.py`
     loads the font and renders text with the game's own glyphs, so UI textures can be redrawn in
     English with the original look.
 - Menus/UI: graphics. `tex\0` atlases, `.char` tilemaps and `.spr3d` layouts are translated by
@@ -100,6 +102,12 @@
   26 tutorial screens, nine version title cards, photo/model-viewer controls, and the sprite-table
   fixes for overlapping `mes_trade` / `story_map0` / `spotname01` composites. Remaining are
   decorative microtext lines and the manual emulator checklist.
+- **Story dialogue (2026-12-19):** the 25 `adt_*.bin` scripts are rebuilt by `translate.py` from
+  `data/ganbaride/story-edited.jsonl` (4,884 blocks, 12,277 screens at 15×2 cells, 1-byte ASCII
+  glyphs, `0x0003` trampolines packed into reclaimed dead block bytes with compacted ADD). The
+  strict release build reproduces `ganbaride-story.nds` byte-for-byte (SHA-1
+  `f6e4c3307050649c77d2d50fd5ad75c1dd78dbe4`, 1,656,396 expanded member bytes); melonDS testing
+  reached DOLL/Deliciosso after the prologue, while the full manual pass remains pending.
 
 ## Known limitations
 
